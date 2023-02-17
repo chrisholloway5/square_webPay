@@ -1,0 +1,6 @@
+# keep every file byte for byte as released
+* -text
+
+# repository files that do not belong in the release zip
+.gitattributes export-ignore
+.gitignore export-ignore

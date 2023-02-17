@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.swp
+*~
+*.bak
+*.orig
+*.log
+.idea/
+.vscode/
+*.zip
+*.sha256

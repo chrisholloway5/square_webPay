@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>square payments module based on the square web payments sdk</title>
+
+    <!-- Bootstrap Core CSS -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="css/grayscale.css" rel="stylesheet">
+
+    <!-- Custom Fonts -->
+    <link href="font-awesome-4.2.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+    <link href="http://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" rel="stylesheet"
+          type="text/css">
+    <link href="http://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+</head>
+
+<body id="page-top" data-spy="scroll" data-target=".navbar-fixed-top">
+
+<!-- Navigation -->
+<nav class="navbar navbar-custom navbar-fixed-top" role="navigation">
+    <div class="container">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-main-collapse">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse navbar-right navbar-main-collapse">
+            <ul class="nav navbar-nav">
+                <!-- Hidden li included to remove active class from about link when scrolled up past about section -->
+                <li class="hidden">
+                    <a href="#page-top"></a>
+                </li>
+                <li>
+                    <a class="page-scroll" href="#install">Install</a>
+                </li>
+                <li>
+                    <a class="page-scroll" href="#notes">Notes</a>
+                </li>
+                <li>
+                    <a class="page-scroll" href="#contact">Contact</a>
+                </li>
+            </ul>
+        </div>
+        <!-- /.navbar-collapse -->
+    </div>
+    <!-- /.container -->
+</nav>
+<!-- Intro Header -->
+<header class="intro" style="padding-top: 40px">
+    <div class="intro-body">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 col-md-offset-2">
+                    <h2 class="brand-heading">square webPay payments module</h1>
+                    <h3 class="brand-title">developed for the ZC community with love</h3>
+                    <p class="intro-text"></p>
+                    <a href="#install" class="btn btn-circle page-scroll">
+                        <i class="fa fa-angle-double-down animated"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- About Section -->
+<section id="install" class="container content-section">
+    <div class="row">
+
+        <H2>How to Install</H2>
+
+        <li>There is one directory that mirrors your zen-cart install; it is an includes directory under the for_upload directory.
+        </li>
+        <li>Copy the includes directory into the includes directory of your store. This is a merge.</li>
+        <li>There is one new file that goes into the root of your store.  It is called squareWebPay_handler.php.</li>
+        <li>If you are using the OPC (One Page Checkout) module; there is an extra file here: includes/modules/pages/checkout_one/jscript_square_webPay.php.</li>
+        <li>If you are NOT using OPC, that file is NOT necessary.</li>
+        <li>If you need help with FTPing the files up to your server, or an FTP client, go to the zen-cart forum.</li>
+        <li>Go to Admin -> Modules -> Payment and you will see the new payment module.  It is called Square WebPay,</li>
+        <li>If you want to use Square WebPay module, please remove the Square module. (The old module is deprecated after all, and will cease to work some time in July 2022.)</li>
+        <li><a href="https://www.zen-cart.com/content.php?349-Square-Payments-for-Zen-Cart">If you need help with setting up your Square account; please review the setup instructions in this link.</a></li>
+        <li>I have found <a href="https://docs.zen-cart.com/user/payment/square/">these instructions on the docs page quite helpful.</a></li>
+        <li>Support is on the zen-cart forum.</li>
+    </div>
+
+
+</section>
+<!-- Download Section -->
+<section id="notes" class="container content-section ">
+    <div class="row">
+        <H2>Notes</H2>
+
+        <li>Payment modules are one of the primary systems for any shopping cart system.</li>
+        <li>Some shopping carts force you to use their payment module.  This allows the shopping cart vendor to take a portion of each sale.</li>
+        <li>I developed/updated this module for the community on my own time with no development funds whatsoever.</li>
+        <li>If you use this module, <a id="money2" href="https://www.dropbox.com/s/jfm0333ub1pyt3j/mxWorks_qpr_venmo.jpg?dl=0"><b>PLEASE consider a donation with this link! (Yes, mxWorks is me!)</b></a></li>
+        <li>Without contributions, it makes it increasingly difficult to justify additional development and support for this payment module.</li>
+        <br>
+        <li>There are NO core zen-cart files modified.</li>
+        <li>There is one zen-cart table that is part of this module.  The table is the same name and structure as the old square module that makes use of the deprecated square payment form.</li>
+        <li>There is no configuration for buyer verification.  If square deems you need to verify the buyer, my code accepts this response back from square and asks the buyer for verification.</li>
+        <li>There is no new added functionality other than buyer verification and the use of the new web payments SDK.</li>
+        <li>Logging is slightly different than the old module.  I do log all failed transactions into a single file on your logs directory.</li>
+        <li>I have tested and confirmed this module works with the OPC module.</li>
+        <li>Version 1.0.0 use SDK version: 17.2.0.20220216. According to square, this SDK requires php 7.4 - php 8.0.</li>
+        <li>I have successfully used it using php 7.3 and zen-cart v1.5.6.</li>
+        <li>You are welcome to use it as you see fit; I have tested it for use with zc156, zc157 and zc158.</li>
+
+        <br>
+        <H2>Notes on Version 1.0.4</H2>
+        <li>Does square validation of input form when square is the only payment method enabled.</li>
+        <li>Changes message and error log if form gets submitted without any credit card data.  In theory, that message should now never get hit due to the square javascript validation of the form info.</li>
+
+        <br>
+
+        <br>
+        <H2>Notes on Version 1.0.3</H2>
+        <li>Fixes a bug/save of token when refreshing.</li>
+
+        <br>
+        <H2>Notes on Version 1.0.2</H2>
+        <li>This is a minor version update.  If you are running without errors, there is no need to update.</li>
+        <li>There has been some house keeping cleanup.  Mostly to help me with additional debugging.</li>
+        <li>There has been some fixes that were documented in the forum.</li>
+        <li>Support for stores located in a sub-folder are now supported.</li>
+        <li>You must properly define your subfolder in your config file using the DIR_WS_HTTPS_CATALOG constant. </li>
+        <li>Additional languages are now supported via a locale setting.  This is browser dependent and out of my control as to whether it will work and what languages are supported.</li>
+        <li>Select a 2 character language code, and enter it in the admin.  <a href="https://www.science.co.il/language/Locale-codes.php">I found a good list (not necessarily complete or accurate) here.</a></li>
+
+    </div>
+</section>
+<!-- Contact Section -->
+<section id="contact" class="container content-section text-center">
+    <div class="row">
+        <div class="col-lg-8 col-lg-offset-2">
+            <h2>Contact Me</h2>
+            <p>I am <a href="https://www.zen-cart.com/member.php?17577-carlwhat">carlwhat on the forum</a> or here</p>
+            <p>prose -at- mxworks.cc
+            </p>
+            <p><a id="money" href="https://www.dropbox.com/s/jfm0333ub1pyt3j/mxWorks_qpr_venmo.jpg?dl=0">Please conside a contribution. (Yes, mxWorks is me!)</a><br><br> NBL. (Nothing but love!)</p>
+<!--            <ul class="list-inline banner-social-buttons">
+                <li>
+                    <a href="https://twitter.com/pRoseLA" class="btn btn-default btn-lg"><i
+                            class="fa fa-twitter fa-fw"></i> <span class="network-name">Twitter</span></a>
+                </li>
+
+                <li>
+                    <a href="https://www.instagram.com/prose_la/" class="btn btn-default btn-lg"><i
+                            class="fa fa-instagram fa-fw"></i> <span class="network-name">Instagram</span></a>
+                </li>
+            </ul>-->
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container text-center">
+        <p>&copy; proseLA 2022 </p>
+        <p>https://mxworks.cc</p>
+    </div>
+</footer>
+
+<!-- jQuery -->
+<script src="js/jquery.js"></script>
+
+<!-- Bootstrap Core JavaScript -->
+<script src="js/bootstrap.min.js"></script>
+
+<!-- Plugin JavaScript -->
+<script src="js/jquery.easing.min.js"></script>
+
+<!-- Custom Theme JavaScript -->
+<script src="js/grayscale.js"></script>
+
+</body>
+
+</html>
