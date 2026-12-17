@@ -1,21 +1,26 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+| Version | Security fixes |
+| --- | --- |
+| 2.1 | Yes |
+| 2.0 and older | No, please upgrade to 2.1 |
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+If you upgraded from 1.0.x, make sure that `squareWebPay_handler.php` is no longer in your store's main folder.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please do not open a public issue for a security problem. Use GitHub's private form instead:
+[Report a vulnerability](https://github.com/chrisholloway5/square_webPay/security/advisories/new).
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Please tell us:
+
+- the version of the module, Zen Cart and PHP
+- what an attacker could do, and the steps to reproduce it
+
+Never include access tokens, application secrets, card details or customer data.
+
+We will answer in the private report, and publish a fix before the details become public.
+
+Problems with Square itself, not with this module, belong to [Square](https://squareup.com/help/contact).
