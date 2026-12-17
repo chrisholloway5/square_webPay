@@ -162,6 +162,7 @@ zc_plugins/SquareWebPay/    the plugin, the only folder you upload:
   refresh_token.php                               token refresh for cron (command line only)
   v2.1.0/
     manifest.php                                  name and version for the Plugin Manager
+    license.txt, THIRD-PARTY-LICENSES.txt         copies of the licence files
     Installer/                                    install, upgrade and uninstall steps
     catalog/includes/
       classes/observers/                          puts the card form on the checkout pages
@@ -193,16 +194,18 @@ zc_plugins/SquareWebPay/    the plugin, the only folder you upload:
 <h2 id="upgrading-from-10x-or-20">Upgrading from 1.0.x or 2.0</h2>
 <p>Versions 1.0.x and 2.0 were copied into the store's own folders. The Plugin Manager takes over from them: your settings, your tokens and the link between existing orders and their Square payments are kept. <strong>Do not click Remove or Install in Modules &gt; Payment.</strong> <em>Remove</em> would delete your settings and tokens.</p>
 <ol>
-<li>Back up your files and your database, and choose a quiet moment.</li>
-<li>Upload the folder <code>zc_plugins/SquareWebPay/</code> into your store's <code>zc_plugins/</code> folder. The old version keeps working until step 4.</li>
+<li>Back up your files and your database.</li>
+<li>Upload the folder <code>zc_plugins/SquareWebPay/</code> into your store's <code>zc_plugins/</code> folder. The old version keeps working until step 5.</li>
 <li>On OpenLiteSpeed and Nginx, add the rule from <a href="#protecting-the-plugin-folder">Protecting the plugin folder</a>.</li>
+<li>Choose a quiet moment and set <strong>Admin &gt; Configuration &gt; Website Maintenance &gt; Down for Maintenance</strong> to <code>true</code>. For a fraction of a second during the installation, neither version is active. A customer who confirms a card payment at that moment could get an order that was not paid.</li>
 <li>In <strong>Admin &gt; Modules &gt; Plugin Manager</strong>, select <strong>Square WebPay</strong> and click <strong>Install</strong>, then confirm. The installer
 <ul>
 <li>brings the settings and the <code>square_payments</code> table up to date, without changing your values;</li>
 <li>deletes the files of version 1.0.4 or 2.0 from the store's folders, including <code>squareWebPay_handler.php</code>;</li>
-<li>tells you about every file it left in place (see below).</li>
-</ul></li>
-<li><strong>Change your cron job.</strong> The token refresh has a new address, for the command line and for a web cron. See <a href="#token-refresh-cron">Token refresh</a>. The old cron job stops working in step 4.</li>
+<li>tells you about every file it left in place (see below). <strong>If <code>squareWebPay_handler.php</code> is one of them, delete it at once.</strong></li>
+</ul>
+<p>Then set <em>Down for Maintenance</em> back to <code>false</code>.</p></li>
+<li><strong>Change your cron job.</strong> The token refresh has a new address, for the command line and for a web cron. See <a href="#token-refresh-cron">Token refresh</a>. The old cron job stops working in step 5.</li>
 <li><strong>Change the Redirect URL</strong> on the OAuth page of the Square Developer Console. It is now your store's <code>index.php</code>, for example <code>https://www.example.com/index.php</code>. The module description shows the exact address. Square only uses it when you authorise: the token you have now keeps working and keeps being renewed.</li>
 <li>Open <strong>Admin &gt; Modules &gt; Payment &gt; Square WebPay</strong>. <em>Installed Version</em> shows <code>2.1.0</code>. Review the settings.</li>
 <li>Remove web server rules that you made for the folders of version 2.0.</li>
@@ -218,14 +221,20 @@ zc_plugins/SquareWebPay/    the plugin, the only folder you upload:
 <tr role="row"><th scope="row" role="rowheader">Not part of a release known to the installer</th><td role="cell" data-label="What to do">Delete the file if you do not need it. All files of 1.0.0 to 1.0.3 that differ from 1.0.4 are in this group or the first one</td></tr>
 <tr role="row"><th scope="row" role="rowheader">Translations that are no longer used</th><td role="cell" data-label="What to do">Move them to the folder of your template. See <a href="#known-limitations">Known limitations</a></td></tr>
 </tbody></table></div>
-<p>As long as such files remain, the module title in <em>Modules &gt; Payment</em> says <em>(files of an older version found)</em>. If the card form script of 1.0.x is among them (<code>includes/modules/pages/checkout_payment/jscript_square_webPay.php</code>), Square stays hidden at checkout until you delete it, because Zen Cart would still run the old script.</p>
+<p>The message appears once, after the installation, and is also in the admin activity log. Delete the files soon:</p>
+<ul>
+<li><strong><code>squareWebPay_handler.php</code> in the store's main folder is a security risk. Delete it straight away.</strong> In 1.0.x it accepts any authorisation, so a stranger could use it to connect your store to their own Square account. The plugin refuses that, but only while it is enabled.</li>
+<li><strong>The old module, <code>includes/modules/payment/square_webPay.php</code>,</strong> becomes active again when you disable the plugin, with the same settings and tokens. Delete it before you do that.</li>
+<li><strong>The card form script of 1.0.x,</strong> <code>includes/modules/pages/checkout_payment/jscript_square_webPay.php</code>, keeps Square hidden at checkout until you delete it, because Zen Cart would still run it.</li>
+</ul>
+<p>As long as one of the main files remains (the module, its English texts, the checkout scripts or <code>squareWebPay_handler.php</code>), the module title in <em>Modules &gt; Payment</em> says <em>(files of an older version found)</em>. The title does not report other files, such as those in the old <code>square_webPay/</code> and <code>square_webPay_support/</code> folders or translations.</p>
 <h3 id="only-for-10x">Only for 1.0.x</h3>
 <ul>
 <li>The new settings are <em>Installed Version</em>, <em>Set Authorised (not captured) Order Status</em> and <em>Token Refresh Key</em>. If you use <code>authorize</code>, check the second one.</li>
 <li>Sample values that 1.0.x filled in (<code>sq0idp-</code>, <code>sq0csp-</code> and a fake sandbox token) are cleared.</li>
 <li>Captures and voids no longer overwrite the payment date in the <code>square_payments</code> table.</li>
 <li>A web cron now needs the secret key. Versions 1.0.x did not ask for one.</li>
-<li>Recommended: after step 6, click <strong>Re-authorise</strong> in the module description. This version asks Square for fewer permissions.</li>
+<li>Recommended: after step 7, click <strong>Re-authorise</strong> in the module description. This version asks Square for fewer permissions.</li>
 <li>Version 1.0.x does not run cleanly on PHP 8.2 and newer. If you are moving the store to Zen Cart 2.2.x at the same time, install the plugin as part of that upgrade.</li>
 </ul>
 <p>Orders taken with 1.0.x and 2.0 can still be viewed, refunded, captured and voided.</p>
@@ -319,7 +328,7 @@ zc_plugins/SquareWebPay/    the plugin, the only folder you upload:
 <p>You do not need this with a personal access token.</p>
 <h3 id="command-line-recommended">Command line (recommended)</h3>
 <pre tabindex="0"><code>15 3 * * * /usr/bin/php /full/path/to/your/store/zc_plugins/SquareWebPay/refresh_token.php</code></pre>
-<p>Use the same PHP version as your web server. Servers often have several; the path may look like <code>/opt/cpanel/ea-php84/root/usr/bin/php</code> on cPanel or <code>/usr/local/lsws/lsphp84/bin/php</code> on LiteSpeed. The module description in the admin shows the full path of the file in your store. The path has no version number in it, so the cron job stays the same when you upgrade the plugin. The file only works from the command line.</p>
+<p>Use the same PHP version as your web server. Servers often have several; the path may look like <code>/opt/cpanel/ea-php84/root/usr/bin/php</code> on cPanel or <code>/usr/local/lsws/lsphp84/bin/php</code> on LiteSpeed. The module description in the admin shows the full path of the file in your store, and the full address for a web cron, once a token with an expiry date is saved. The path has no version number in it, so the cron job stays the same when you upgrade the plugin. The file only works from the command line.</p>
 <p>Run the job as the user that owns the website files (for example with <code>crontab -u USER -e</code>), not as root. Otherwise the website may not be able to write to the log file of that day.</p>
 <p>Run the command once by hand, as the same user. The script prints one line with the result. If your crontab has a <code>MAILTO</code> address, cron sends you that line every day.</p>
 <p>If it prints nothing and the exit status is 255, the command-line PHP probably has <code>session.upload_progress.enabled</code> switched on. Zen Cart itself stops with an error then, and the token is not renewed. Switch the setting off in the <code>php.ini</code> of the command-line PHP, or add it to the command:</p>
@@ -418,7 +427,7 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <tr role="row"><th scope="row" role="rowheader"><em>(Access Token needed)</em></th><td role="cell" data-label="Likely cause and fix">Click the authorise link in the module description</td></tr>
 <tr role="row"><th scope="row" role="rowheader"><em>(Access Token expired)</em></th><td role="cell" data-label="Likely cause and fix">Click <strong>Re-authorise</strong>, then check the daily cron job</td></tr>
 <tr role="row"><th scope="row" role="rowheader"><em>(Square SDK files missing or PHP too old)</em></th><td role="cell" data-label="Likely cause and fix">Upload the folder <code>zc_plugins/SquareWebPay/</code> again and check that PHP is 8.2 or newer</td></tr>
-<tr role="row"><th scope="row" role="rowheader"><em>(files of an older version found)</em></th><td role="cell" data-label="Likely cause and fix">Files of 1.0.x or 2.0 are still in the store. The module description lists them. See <a href="#files-the-installer-leaves-in-place">Files the installer leaves in place</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>(files of an older version found)</em></th><td role="cell" data-label="Likely cause and fix">Main files of 1.0.x or 2.0 are still in the store. The module description lists them. Delete them, <code>squareWebPay_handler.php</code> first. See <a href="#files-the-installer-leaves-in-place">Files the installer leaves in place</a></td></tr>
 <tr role="row"><th scope="row" role="rowheader">Square WebPay is not in the list in <em>Modules &gt; Payment</em></th><td role="cell" data-label="Likely cause and fix">The plugin is not installed or is disabled in <strong>Admin &gt; Modules &gt; Plugin Manager</strong></td></tr>
 <tr role="row"><th scope="row" role="rowheader">Square is missing at checkout after the plugin was disabled and enabled again</th><td role="cell" data-label="Likely cause and fix">Open <strong>Admin &gt; Modules &gt; Payment</strong> once. Zen Cart then adds it to its list of payment modules again</td></tr>
 <tr role="row"><th scope="row" role="rowheader"><em>(Sandbox/Live mode does not match the Application ID)</em></th><td role="cell" data-label="Likely cause and fix">Use a sandbox Application ID in sandbox mode, or switch to <code>Live</code></td></tr>
@@ -466,13 +475,16 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">What you do</th><th scope="col" role="columnheader">Card payments</th><th scope="col" role="columnheader">Settings and tokens</th><th scope="col" role="columnheader">Refunds from the order page</th></tr></thead>
 <tbody role="rowgroup">
 <tr role="row"><th scope="row" role="rowheader">Set <em>Enable</em> to <code>False</code> in the module settings</th><td role="cell" data-label="Card payments">off</td><td role="cell" data-label="Settings and tokens">kept</td><td role="cell" data-label="Refunds from the order page">still possible</td></tr>
-<tr role="row"><th scope="row" role="rowheader"><strong>Disable</strong> the plugin in the Plugin Manager</th><td role="cell" data-label="Card payments">off</td><td role="cell" data-label="Settings and tokens">kept</td><td role="cell" data-label="Refunds from the order page">not possible</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><strong>Disable</strong> the plugin in the Plugin Manager</th><td role="cell" data-label="Card payments">off, unless an old module file is left (see below)</td><td role="cell" data-label="Settings and tokens">kept</td><td role="cell" data-label="Refunds from the order page">not possible</td></tr>
 <tr role="row"><th scope="row" role="rowheader"><strong>Uninstall</strong> the plugin in the Plugin Manager</th><td role="cell" data-label="Card payments">off</td><td role="cell" data-label="Settings and tokens">deleted</td><td role="cell" data-label="Refunds from the order page">not possible</td></tr>
 </tbody></table></div>
+<p><strong>Before you disable or uninstall the plugin, set <em>Enable</em> to <code>False</code> and wait until nobody is in the middle of a checkout.</strong> An hour is normally enough. With <em>Enable</em> set to <code>False</code>, the module itself stops a customer who is about to confirm a card payment. Once the plugin is disabled or uninstalled, its code no longer runs, and Zen Cart would accept such an order without a payment. If it has happened, the order shows another payment method or a gift certificate, and no <em>Square Transaction Summary</em>.</p>
+<p><strong>Delete old module files first.</strong> If the installer left <code>includes/modules/payment/square_webPay.php</code> of version 1.0.x or 2.0 in the store, disabling the plugin does not switch card payments off: Zen Cart then uses that old version again. See <a href="#files-the-installer-leaves-in-place">Files the installer leaves in place</a>.</p>
 <p>To stop taking payments for a while, set <em>Enable</em> to <code>False</code>. The access token is not renewed while the module or the plugin is off; if it has expired, click <strong>Re-authorise</strong> when you switch it on again. After enabling a disabled plugin, open <strong>Admin &gt; Modules &gt; Payment</strong> once, so that Zen Cart adds the module to its list again.</p>
 <p>To remove the module:</p>
 <ol>
 <li>Capture or void any authorised payments, and make the refunds you still owe. After the removal you can only do that in the Square Dashboard.</li>
+<li>Set <em>Enable</em> to <code>False</code> and wait until running checkouts are finished, as described above.</li>
 <li>In <strong>Admin &gt; Modules &gt; Plugin Manager</strong>, select Square WebPay and click <strong>Un-Install</strong>. This deletes the settings and tokens from the database and takes the module out of Zen Cart's list of payment modules.</li>
 <li>Delete the folder <code>zc_plugins/SquareWebPay/</code> from the server.</li>
 <li>Remove the cron job and the web server rules.</li>
@@ -502,7 +514,7 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <ul>
 <li><strong>Plugin layout:</strong> the module code is still <code>square_webPay</code>, so its settings, past orders and One Page Checkout's setting keep working. There is no <code>admin/</code> folder, because the plugin has no admin page of its own.</li>
 <li><strong>Card form script:</strong> an observer (<code>auto.square_webpay.php</code>) outputs it at <code>NOTIFY_HTML_HEAD_END</code>, or at <code>NOTIFY_FOOTER_END</code> in templates without that notifier, on <code>checkout_payment</code> and <code>checkout_one</code>. Page files (<code>jscript_*.php</code>) in the plugin would stop the checkout in stores whose template has an older copy of <code>html_header_js_loader.php</code>.</li>
-<li><strong>OAuth answer and web cron:</strong> <code>extra_configures/square_webpay_page.php</code> gives requests to <code>index.php</code> whose <code>state</code> starts with <code>sqwebpay-</code> the page name <code>square_webpay</code>, and starts that page with Zen Cart's small <code>webhook</code> loader. Square does not document whether a Redirect URL may have a query string, so none is used. The page checks the one-time state, sends <code>no-store</code>, <code>no-referrer</code> and <code>noindex</code>, and removes a session that was only created for that request.</li>
+<li><strong>OAuth answer and web cron:</strong> <code>extra_configures/square_webpay_page.php</code> gives requests to <code>index.php</code> whose <code>state</code> starts with <code>sqwebpay-</code> the page name <code>square_webpay</code>, and starts that page with Zen Cart's small <code>webhook</code> loader. Square does not document whether a Redirect URL may have a query string, so none is used. The page checks the one-time state, sends <code>no-store</code>, <code>no-referrer</code> and <code>noindex</code>, and removes a session that was only created for that request. <code>exchangeForToken()</code> only works once after <code>consumeOAuthState()</code> accepted the state on the same object.</li>
 <li><strong>Checkout:</strong> <code>selection()</code> renders <code>#card-container</code>; <code>square_webPay_card_form.php</code> attaches Square's card form and calls <code>card.tokenize()</code> with the verification details on submit. <code>pre_confirmation_check()</code> keeps the token in the session. <code>before_process()</code> calls CreatePayment with a new idempotency key. <code>after_order_create()</code> writes the <code>square_payments</code> row and an admin-only history note.</li>
 <li><strong>Admin:</strong> <code>admin_notification()</code> loads the live payment. <code>_doRefund()</code>, <code>_doCapt()</code> and <code>_doVoid()</code> accept POST requests only.</li>
 <li><strong>Amounts</strong> are integers in minor units, with 0, 2 or 3 decimals depending on the currency.</li>
@@ -539,7 +551,9 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <li>Uninstalling the plugin deletes the settings and tokens and keeps the <code>square_payments</code> table.</li>
 <li>The page for the OAuth answer and the web cron does not start a visitor session.</li>
 <li>Translations belong in the folder of your template.</li>
-<li>Payments, refunds, security checks and the Square SDK are the same as in 2.0.</li>
+<li>The module itself refuses an authorisation code without a valid one-time state, also when a <code>squareWebPay_handler.php</code> of 1.0.x is still in the store.</li>
+<li>The module description shows the full address for the web cron.</li>
+<li>Payments, refunds and the Square SDK are the same as in 2.0.</li>
 </ul>
 <h3 id="20-2026-12-17">2.0 (2026-12-17)</h3>
 <p><strong>Compatibility</strong></p>
