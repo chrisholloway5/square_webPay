@@ -163,7 +163,7 @@ The message appears once, after the installation, and is also in the admin activ
 * **`squareWebPay_handler.php` in the store's main folder is a security risk. Delete it straight away.** In 1.0.x it accepts
   any authorisation, so a stranger could use it to connect your store to their own Square account. The plugin refuses that,
   but only while it is enabled.
-* **The old module, `includes/modules/payment/square_webPay.php`,** becomes active again when you disable the plugin, with the
+* **The old module, `includes/modules/payment/square_webPay.php`,** may become active again when you disable the plugin, with the
   same settings and tokens. Delete it before you do that.
 * **The card form script of 1.0.x,** `includes/modules/pages/checkout_payment/jscript_square_webPay.php`, keeps Square hidden
   at checkout until you delete it, because Zen Cart would still run it.
@@ -651,7 +651,8 @@ This is only needed to move to another SDK version.
 
 ### 2.1 (2.1.0, 2026-12-17)
 
-* Documentation after the release: the note on testing under *Known limitations*. The addresses for
+* Changed after the release, texts only: the note on testing under *Known limitations*, the warning about old files and the
+  copyright line. The addresses for
   the OAuth answer and the web cron were checked with the plugin Ultimate URLs 4.0.2 switched on: it does not redirect them.
 * The module is now an encapsulated plugin. It is installed, upgraded, disabled and removed with Zen Cart's Plugin Manager,
   and all its files are in `zc_plugins/SquareWebPay/`.

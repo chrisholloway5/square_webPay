@@ -35,6 +35,8 @@ NEW INSTALLATION
 9. Edit the module again and choose the Location. Its currency is the one that
    customers are charged in.
 10. Set up the daily token refresh (below) and place a test order.
+Version 2.1 was tested with simulated Square answers, not yet with a real
+Square account. Make a Sandbox payment and refund it before you go live.
 
 UPGRADING FROM 1.0.x OR 2.0
 Your settings, tokens and payment records are kept. Do NOT click Remove or

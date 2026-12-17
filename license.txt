@@ -1,7 +1,7 @@
 MIT License
 
 Copyright (c) 2022 http://mxworks.cc
-Copyright (c) 2026 Progressive Robot (version 2.0)
+Copyright (c) 2026 Progressive Robot (versions 2.x)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

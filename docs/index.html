@@ -224,7 +224,7 @@ zc_plugins/SquareWebPay/    the plugin, the only folder you upload:
 <p>The message appears once, after the installation, and is also in the admin activity log. Delete the files soon:</p>
 <ul>
 <li><strong><code>squareWebPay_handler.php</code> in the store's main folder is a security risk. Delete it straight away.</strong> In 1.0.x it accepts any authorisation, so a stranger could use it to connect your store to their own Square account. The plugin refuses that, but only while it is enabled.</li>
-<li><strong>The old module, <code>includes/modules/payment/square_webPay.php</code>,</strong> becomes active again when you disable the plugin, with the same settings and tokens. Delete it before you do that.</li>
+<li><strong>The old module, <code>includes/modules/payment/square_webPay.php</code>,</strong> may become active again when you disable the plugin, with the same settings and tokens. Delete it before you do that.</li>
 <li><strong>The card form script of 1.0.x,</strong> <code>includes/modules/pages/checkout_payment/jscript_square_webPay.php</code>, keeps Square hidden at checkout until you delete it, because Zen Cart would still run it.</li>
 </ul>
 <p>As long as one of the main files remains (the module, its English texts, the checkout scripts or <code>squareWebPay_handler.php</code>), the module title in <em>Modules &gt; Payment</em> says <em>(files of an older version found)</em>. The title does not report other files, such as those in the old <code>square_webPay/</code> and <code>square_webPay_support/</code> folders or translations.</p>
@@ -545,7 +545,7 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <h2 id="changelog">Changelog</h2>
 <h3 id="21-210-2026-12-17">2.1 (2.1.0, 2026-12-17)</h3>
 <ul>
-<li>Documentation after the release: the note on testing under <em>Known limitations</em>. The addresses for the OAuth answer and the web cron were checked with the plugin Ultimate URLs 4.0.2 switched on: it does not redirect them.</li>
+<li>Changed after the release, texts only: the note on testing under <em>Known limitations</em>, the warning about old files and the copyright line. The addresses for the OAuth answer and the web cron were checked with the plugin Ultimate URLs 4.0.2 switched on: it does not redirect them.</li>
 <li>The module is now an encapsulated plugin. It is installed, upgraded, disabled and removed with Zen Cart's Plugin Manager, and all its files are in <code>zc_plugins/SquareWebPay/</code>.</li>
 <li>Installing the plugin takes over the settings, tokens and payment records of 1.0.x and 2.0, and deletes the old files from the store's folders. Files that were changed are left in place and named.</li>
 <li><strong>The OAuth Redirect URL is now the store's <code>index.php</code>.</strong> Change it in the Square Developer Console before you authorise again.</li>
