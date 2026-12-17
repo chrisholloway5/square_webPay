@@ -116,6 +116,8 @@ class square_webPay extends base
     protected static bool $upgradeDone = false;
     /** @var array<string, object> Square API clients for this request, keyed 'token' / 'oauth' */
     protected array $clients = [];
+    /** @var bool consumeOAuthState() accepted a state; good for one exchangeForToken() */
+    protected bool $oauthStateVerified = false;
 
     /** @param bool $setup_only used by the plugin installer: upgrade the stored settings, nothing else */
     public function __construct(bool $setup_only = false)
@@ -327,8 +329,8 @@ class square_webPay extends base
     }
 
     /**
-     * Files of the older, non-plugin releases that are still in the store's own folders although this is the
-     * plugin (the installer leaves changed files in place).  Paths below the store's root folder.
+     * Main files of the older, non-plugin releases that are still in the store's own folders although this is the
+     * plugin (the installer leaves changed files in place).  Files of the old SDK and support folders are not checked.  Paths below the store's root folder.
      *
      * @return list<string>
      */
@@ -1330,9 +1332,20 @@ class square_webPay extends base
         return true;
     }
 
-    /** OAuth callback: exchange the authorization code for tokens (ObtainToken, grant_type=authorization_code). */
+    /**
+     * OAuth callback: exchange the authorization code for tokens (ObtainToken, grant_type=authorization_code).
+     * Only works once after consumeOAuthState() accepted the state on this object.  The check is here and not left to
+     * the caller, because squareWebPay_handler.php of 1.0.x may still be in the store: it passes on any code, so
+     * anybody could connect the store to their own Square account.
+     */
     public function exchangeForToken(string $code): bool
     {
+        $verified = $this->oauthStateVerified;
+        $this->oauthStateVerified = false;
+        if (!$verified) {
+            $this->logTransactionData('oauth-code', null, null, true, 'Authorization code refused: the request did not come with a valid OAuth state.' . (is_file(self::cfg('DIR_FS_CATALOG') . 'squareWebPay_handler.php') ? ' Delete the old file squareWebPay_handler.php from the store folder.' : ''));
+            return false;
+        }
         if (!preg_match('/^[A-Za-z0-9_\-]{8,512}$/', $code)) {
             $this->logTransactionData('oauth-code', null, null, true, 'Malformed authorization code received.');
             return false;
@@ -1421,6 +1434,7 @@ class square_webPay extends base
     {
         global $db;
 
+        $this->oauthStateVerified = false;
         $result = $db->Execute("SELECT configuration_value FROM " . TABLE_CONFIGURATION . " WHERE configuration_key = 'MODULE_PAYMENT_SQ_WEBPAY_OAUTH_STATE' LIMIT 1");
         $stored = $result->EOF ? '' : (string)$result->fields['configuration_value'];
         [$hash, $expires] = array_pad(explode('|', $stored, 2), 2, '');
@@ -1436,6 +1450,7 @@ class square_webPay extends base
             return false;
         }
         $this->setConfigValue('MODULE_PAYMENT_SQ_WEBPAY_OAUTH_STATE', '');
+        $this->oauthStateVerified = true;
         return true;
     }
 
@@ -1456,6 +1471,9 @@ class square_webPay extends base
         if ($old_files !== []) {
             $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_OLD_FILES);
             $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_OLD_FILES, implode('<br>', array_map(self::e(...), $old_files)));
+            if (in_array('squareWebPay_handler.php', $old_files, true)) {
+                $this->description .= '<br>' . MODULE_PAYMENT_SQ_WEBPAY_TEXT_OLD_HANDLER;
+            }
         }
         if (!$this->configured) {
             $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_NOT_CONFIGURED);
@@ -1489,7 +1507,7 @@ class square_webPay extends base
             $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_TOKEN_EXPIRED);
         }
         if ($expiry !== false) {
-            $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_TOKEN_STATUS, self::e(self::cfg('MODULE_PAYMENT_SQ_WEBPAY_TOKEN_EXPIRES_AT')), self::e(self::refreshScript()));
+            $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_TOKEN_STATUS, self::e(self::cfg('MODULE_PAYMENT_SQ_WEBPAY_TOKEN_EXPIRES_AT')), self::e(self::refreshScript()), self::e(self::webCronUrl()));
         }
         $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_REAUTHORIZE, self::e($redirect_url), self::e($authorize_link));
     }
