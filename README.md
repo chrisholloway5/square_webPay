@@ -549,7 +549,7 @@ without a payment. If it has happened, the order shows another payment method or
 *Square Transaction Summary*.
 
 **Delete old module files first.** If the installer left `includes/modules/payment/square_webPay.php` of version 1.0.x or 2.0 in
-the store, disabling the plugin does not switch card payments off: Zen Cart then uses that old version again. See
+the store, disabling the plugin does not switch card payments off: Zen Cart may then use that old version again. See
 [Files the installer leaves in place](#files-the-installer-leaves-in-place).
 
 To stop taking payments for a while, set *Enable* to `False`. The access token is not renewed while the module or the plugin
@@ -573,6 +573,8 @@ if you are sure you do not need it. The log files in `logs/` also stay.
 
 ## Known limitations
 
+* Version 2.1 was tested with simulated Square answers, not yet with a real Square account. Make a Sandbox payment and refund
+  it before you go live.
 * Cards only. Apple Pay, Google Pay, Cash App Pay, Afterpay/Clearpay, gift cards and bank transfers are not included.
 * Cards are not saved for later orders.
 * A capture is always for the full authorised amount.
@@ -649,6 +651,8 @@ This is only needed to move to another SDK version.
 
 ### 2.1 (2.1.0, 2026-12-17)
 
+* Documentation after the release: the note on testing under *Known limitations*. The addresses for
+  the OAuth answer and the web cron were checked with the plugin Ultimate URLs 4.0.2 switched on: it does not redirect them.
 * The module is now an encapsulated plugin. It is installed, upgraded, disabled and removed with Zen Cart's Plugin Manager,
   and all its files are in `zc_plugins/SquareWebPay/`.
 * Installing the plugin takes over the settings, tokens and payment records of 1.0.x and 2.0, and deletes the old files from

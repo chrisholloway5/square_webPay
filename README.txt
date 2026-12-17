@@ -89,7 +89,7 @@ the middle of a checkout (an hour is normally enough). Once the plugin is
 disabled or uninstalled, its code no longer runs, and a customer who is about
 to confirm a card payment would get an order that was not paid.
 If the installer left files of the old version in the store, delete them before
-you disable the plugin. Otherwise Zen Cart uses the old version again.
+you disable the plugin. Otherwise Zen Cart may use the old version again.
 Then: Admin > Modules > Plugin Manager > Square WebPay > Un-Install. This
 deletes the settings and tokens. The table square_payments is kept, because it
 links your orders to their Square payments. Then delete

@@ -479,7 +479,7 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <tr role="row"><th scope="row" role="rowheader"><strong>Uninstall</strong> the plugin in the Plugin Manager</th><td role="cell" data-label="Card payments">off</td><td role="cell" data-label="Settings and tokens">deleted</td><td role="cell" data-label="Refunds from the order page">not possible</td></tr>
 </tbody></table></div>
 <p><strong>Before you disable or uninstall the plugin, set <em>Enable</em> to <code>False</code> and wait until nobody is in the middle of a checkout.</strong> An hour is normally enough. With <em>Enable</em> set to <code>False</code>, the module itself stops a customer who is about to confirm a card payment. Once the plugin is disabled or uninstalled, its code no longer runs, and Zen Cart would accept such an order without a payment. If it has happened, the order shows another payment method or a gift certificate, and no <em>Square Transaction Summary</em>.</p>
-<p><strong>Delete old module files first.</strong> If the installer left <code>includes/modules/payment/square_webPay.php</code> of version 1.0.x or 2.0 in the store, disabling the plugin does not switch card payments off: Zen Cart then uses that old version again. See <a href="#files-the-installer-leaves-in-place">Files the installer leaves in place</a>.</p>
+<p><strong>Delete old module files first.</strong> If the installer left <code>includes/modules/payment/square_webPay.php</code> of version 1.0.x or 2.0 in the store, disabling the plugin does not switch card payments off: Zen Cart may then use that old version again. See <a href="#files-the-installer-leaves-in-place">Files the installer leaves in place</a>.</p>
 <p>To stop taking payments for a while, set <em>Enable</em> to <code>False</code>. The access token is not renewed while the module or the plugin is off; if it has expired, click <strong>Re-authorise</strong> when you switch it on again. After enabling a disabled plugin, open <strong>Admin &gt; Modules &gt; Payment</strong> once, so that Zen Cart adds the module to its list again.</p>
 <p>To remove the module:</p>
 <ol>
@@ -495,6 +495,7 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <section aria-labelledby="known-limitations">
 <h2 id="known-limitations">Known limitations</h2>
 <ul>
+<li>Version 2.1 was tested with simulated Square answers, not yet with a real Square account. Make a Sandbox payment and refund it before you go live.</li>
 <li>Cards only. Apple Pay, Google Pay, Cash App Pay, Afterpay/Clearpay, gift cards and bank transfers are not included.</li>
 <li>Cards are not saved for later orders.</li>
 <li>A capture is always for the full authorised amount.</li>
@@ -544,6 +545,7 @@ font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70sr
 <h2 id="changelog">Changelog</h2>
 <h3 id="21-210-2026-12-17">2.1 (2.1.0, 2026-12-17)</h3>
 <ul>
+<li>Documentation after the release: the note on testing under <em>Known limitations</em>. The addresses for the OAuth answer and the web cron were checked with the plugin Ultimate URLs 4.0.2 switched on: it does not redirect them.</li>
 <li>The module is now an encapsulated plugin. It is installed, upgraded, disabled and removed with Zen Cart's Plugin Manager, and all its files are in <code>zc_plugins/SquareWebPay/</code>.</li>
 <li>Installing the plugin takes over the settings, tokens and payment records of 1.0.x and 2.0, and deletes the old files from the store's folders. Files that were changed are left in place and named.</li>
 <li><strong>The OAuth Redirect URL is now the store's <code>index.php</code>.</strong> Change it in the Square Developer Console before you authorise again.</li>
