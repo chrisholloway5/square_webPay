@@ -1,709 +1,331 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Square;
 
-use Square\Apis;
+use Square\OAuth\OAuthClient;
+use Square\V1Transactions\V1TransactionsClient;
+use Square\ApplePay\ApplePayClient;
+use Square\BankAccounts\BankAccountsClient;
+use Square\Bookings\BookingsClient;
+use Square\Cards\CardsClient;
+use Square\Catalog\CatalogClient;
+use Square\Channels\ChannelsClient;
+use Square\Customers\CustomersClient;
+use Square\Devices\DevicesClient;
+use Square\Disputes\DisputesClient;
+use Square\Employees\EmployeesClient;
+use Square\Events\EventsClient;
+use Square\GiftCards\GiftCardsClient;
+use Square\Inventory\InventoryClient;
+use Square\Invoices\InvoicesClient;
+use Square\Labor\LaborClient;
+use Square\Locations\LocationsClient;
+use Square\Loyalty\LoyaltyClient;
+use Square\Merchants\MerchantsClient;
+use Square\Checkout\CheckoutClient;
+use Square\Orders\OrdersClient;
+use Square\Payments\PaymentsClient;
+use Square\Payouts\PayoutsClient;
+use Square\Refunds\RefundsClient;
+use Square\Sites\SitesClient;
+use Square\Snippets\SnippetsClient;
+use Square\Subscriptions\SubscriptionsClient;
+use Square\TeamMembers\TeamMembersClient;
+use Square\Team\TeamClient;
+use Square\Terminal\TerminalClient;
+use Square\TransferOrders\TransferOrdersClient;
+use Square\Vendors\VendorsClient;
+use Square\Reporting\ReportingClient;
+use Square\CashDrawers\CashDrawersClient;
+use Square\Webhooks\WebhooksClient;
+use Psr\Http\Client\ClientInterface;
+use Square\Core\Client\RawClient;
+use Exception;
 
-/**
- * Square client class
- */
-class SquareClient implements ConfigurationInterface
+class SquareClient
 {
-    private $mobileAuthorization;
-    private $oAuth;
-    private $v1Transactions;
-    private $applePay;
-    private $bankAccounts;
-    private $bookings;
-    private $cards;
-    private $cashDrawers;
-    private $catalog;
-    private $customers;
-    private $customerGroups;
-    private $customerSegments;
-    private $devices;
-    private $disputes;
-    private $employees;
-    private $giftCards;
-    private $giftCardActivities;
-    private $inventory;
-    private $invoices;
-    private $labor;
-    private $locations;
-    private $checkout;
-    private $transactions;
-    private $loyalty;
-    private $merchants;
-    private $orders;
-    private $payments;
-    private $refunds;
-    private $sites;
-    private $snippets;
-    private $subscriptions;
-    private $team;
-    private $terminal;
-
-    private $timeout = ConfigurationDefaults::TIMEOUT;
-    private $enableRetries = ConfigurationDefaults::ENABLE_RETRIES;
-    private $numberOfRetries = ConfigurationDefaults::NUMBER_OF_RETRIES;
-    private $retryInterval = ConfigurationDefaults::RETRY_INTERVAL;
-    private $backOffFactor = ConfigurationDefaults::BACK_OFF_FACTOR;
-    private $maximumRetryWaitTime = ConfigurationDefaults::MAXIMUM_RETRY_WAIT_TIME;
-    private $retryOnTimeout = ConfigurationDefaults::RETRY_ON_TIMEOUT;
-    private $httpStatusCodesToRetry = ConfigurationDefaults::HTTP_STATUS_CODES_TO_RETRY;
-    private $httpMethodsToRetry = ConfigurationDefaults::HTTP_METHODS_TO_RETRY;
-    private $squareVersion = ConfigurationDefaults::SQUARE_VERSION;
-    private $additionalHeaders = ConfigurationDefaults::ADDITIONAL_HEADERS;
-    private $userAgentDetail = ConfigurationDefaults::USER_AGENT_DETAIL;
-    private $environment = ConfigurationDefaults::ENVIRONMENT;
-    private $customUrl = ConfigurationDefaults::CUSTOM_URL;
-    private $accessToken = ConfigurationDefaults::ACCESS_TOKEN;
-    private $bearerAuthManager;
-    private $authManagers = [];
-    private $httpCallback;
-
-    public function __construct(array $configOptions = null)
-    {
-        if (isset($configOptions['timeout'])) {
-            $this->timeout = $configOptions['timeout'];
-        }
-        if (isset($configOptions['enableRetries'])) {
-            $this->enableRetries = $configOptions['enableRetries'];
-        }
-        if (isset($configOptions['numberOfRetries'])) {
-            $this->numberOfRetries = $configOptions['numberOfRetries'];
-        }
-        if (isset($configOptions['retryInterval'])) {
-            $this->retryInterval = $configOptions['retryInterval'];
-        }
-        if (isset($configOptions['backOffFactor'])) {
-            $this->backOffFactor = $configOptions['backOffFactor'];
-        }
-        if (isset($configOptions['maximumRetryWaitTime'])) {
-            $this->maximumRetryWaitTime = $configOptions['maximumRetryWaitTime'];
-        }
-        if (isset($configOptions['retryOnTimeout'])) {
-            $this->retryOnTimeout = $configOptions['retryOnTimeout'];
-        }
-        if (isset($configOptions['httpStatusCodesToRetry'])) {
-            $this->httpStatusCodesToRetry = $configOptions['httpStatusCodesToRetry'];
-        }
-        if (isset($configOptions['httpMethodsToRetry'])) {
-            $this->httpMethodsToRetry = $configOptions['httpMethodsToRetry'];
-        }
-        if (isset($configOptions['squareVersion'])) {
-            $this->squareVersion = $configOptions['squareVersion'];
-        }
-        if (isset($configOptions['additionalHeaders'])) {
-            ApiHelper::assertHeaders($configOptions['additionalHeaders']);
-            $this->additionalHeaders = $configOptions['additionalHeaders'];
-        }
-        if (isset($configOptions['userAgentDetail'])) {
-            $this->assertUserAgentDetail($configOptions['userAgentDetail']);
-            $this->userAgentDetail = $configOptions['userAgentDetail'];
-        }
-        if (isset($configOptions['environment'])) {
-            $this->environment = $configOptions['environment'];
-        }
-        if (isset($configOptions['customUrl'])) {
-            $this->customUrl = $configOptions['customUrl'];
-        }
-        if (isset($configOptions['accessToken'])) {
-            $this->accessToken = $configOptions['accessToken'];
-        }
-        if (isset($configOptions['httpCallback'])) {
-            $this->httpCallback = $configOptions['httpCallback'];
-        }
-
-        $this->bearerAuthManager = new BearerAuthManager($this->accessToken);
-        $this->authManagers['global'] = $this->bearerAuthManager;
-    }
+    /**
+     * @var OAuthClient $oAuth
+     */
+    public OAuthClient $oAuth;
 
     /**
-     * Get the client configuration as an associative array
+     * @var V1TransactionsClient $v1Transactions
      */
-    public function getConfiguration(): array
-    {
-        $configMap = [];
-
-        if (isset($this->timeout)) {
-            $configMap['timeout'] = $this->timeout;
-        }
-        if (isset($this->enableRetries)) {
-            $configMap['enableRetries'] = $this->enableRetries;
-        }
-        if (isset($this->numberOfRetries)) {
-            $configMap['numberOfRetries'] = $this->numberOfRetries;
-        }
-        if (isset($this->retryInterval)) {
-            $configMap['retryInterval'] = $this->retryInterval;
-        }
-        if (isset($this->backOffFactor)) {
-            $configMap['backOffFactor'] = $this->backOffFactor;
-        }
-        if (isset($this->maximumRetryWaitTime)) {
-            $configMap['maximumRetryWaitTime'] = $this->maximumRetryWaitTime;
-        }
-        if (isset($this->retryOnTimeout)) {
-            $configMap['retryOnTimeout'] = $this->retryOnTimeout;
-        }
-        if (isset($this->httpStatusCodesToRetry)) {
-            $configMap['httpStatusCodesToRetry'] = $this->httpStatusCodesToRetry;
-        }
-        if (isset($this->httpMethodsToRetry)) {
-            $configMap['httpMethodsToRetry'] = $this->httpMethodsToRetry;
-        }
-        if (isset($this->squareVersion)) {
-            $configMap['squareVersion'] = $this->squareVersion;
-        }
-        if (isset($this->additionalHeaders)) {
-            $configMap['additionalHeaders'] = $this->additionalHeaders;
-        }
-        if (isset($this->userAgentDetail)) {
-            $configMap['userAgentDetail'] = $this->userAgentDetail;
-        }
-        if (isset($this->environment)) {
-            $configMap['environment'] = $this->environment;
-        }
-        if (isset($this->customUrl)) {
-            $configMap['customUrl'] = $this->customUrl;
-        }
-        if ($this->bearerAuthManager->getAccessToken() !== null) {
-            $configMap['accessToken'] = $this->bearerAuthManager->getAccessToken();
-        }
-        if (isset($this->httpCallback)) {
-            $configMap['httpCallback'] = $this->httpCallback;
-        }
-
-        return $configMap;
-    }
+    public V1TransactionsClient $v1Transactions;
 
     /**
-     * Clone this client and override given configuration options
+     * @var ApplePayClient $applePay
      */
-    public function withConfiguration(array $configOptions): self
-    {
-        return new self(\array_merge($this->getConfiguration(), $configOptions));
-    }
-
-    public function getTimeout(): int
-    {
-        return $this->timeout;
-    }
-
-    public function shouldEnableRetries(): bool
-    {
-        return $this->enableRetries;
-    }
-
-    public function getNumberOfRetries(): int
-    {
-        return $this->numberOfRetries;
-    }
-
-    public function getRetryInterval(): float
-    {
-        return $this->retryInterval;
-    }
-
-    public function getBackOffFactor(): float
-    {
-        return $this->backOffFactor;
-    }
-
-    public function getMaximumRetryWaitTime(): int
-    {
-        return $this->maximumRetryWaitTime;
-    }
-
-    public function shouldRetryOnTimeout(): bool
-    {
-        return $this->retryOnTimeout;
-    }
-
-    public function getHttpStatusCodesToRetry(): array
-    {
-        return $this->httpStatusCodesToRetry;
-    }
-
-    public function getHttpMethodsToRetry(): array
-    {
-        return $this->httpMethodsToRetry;
-    }
-
-    public function getSquareVersion(): string
-    {
-        return $this->squareVersion;
-    }
-
-    public function getAdditionalHeaders(): array
-    {
-        return $this->additionalHeaders;
-    }
-
-    public function getUserAgentDetail(): string
-    {
-        return $this->userAgentDetail;
-    }
-
-    public function getEnvironment(): string
-    {
-        return $this->environment;
-    }
-
-    public function getCustomUrl(): string
-    {
-        return $this->customUrl;
-    }
-
-    public function getBearerAuthCredentials(): ?BearerAuthCredentials
-    {
-        return $this->bearerAuthManager;
-    }
+    public ApplePayClient $applePay;
 
     /**
-     * Get current SDK version
+     * @var BankAccountsClient $bankAccounts
      */
-    public function getSdkVersion(): string
-    {
-        return '17.2.0.20220216';
-    }
+    public BankAccountsClient $bankAccounts;
 
     /**
-     * Checks userAgentDetail's value, and throw exception if exceeding length limit
-     *
-     * @param string $userAgentDetail user agent detail value to be checked
-     *
-     * @throws \InvalidArgumentException
+     * @var BookingsClient $bookings
      */
-    private function assertUserAgentDetail(string $userAgentDetail): void
-    {
-        if (strlen($userAgentDetail) > 128) {
-            throw new \InvalidArgumentException('The length of user-agent detail should not exceed 128 characters.');
+    public BookingsClient $bookings;
+
+    /**
+     * @var CardsClient $cards
+     */
+    public CardsClient $cards;
+
+    /**
+     * @var CatalogClient $catalog
+     */
+    public CatalogClient $catalog;
+
+    /**
+     * @var ChannelsClient $channels
+     */
+    public ChannelsClient $channels;
+
+    /**
+     * @var CustomersClient $customers
+     */
+    public CustomersClient $customers;
+
+    /**
+     * @var DevicesClient $devices
+     */
+    public DevicesClient $devices;
+
+    /**
+     * @var DisputesClient $disputes
+     */
+    public DisputesClient $disputes;
+
+    /**
+     * @var EmployeesClient $employees
+     */
+    public EmployeesClient $employees;
+
+    /**
+     * @var EventsClient $events
+     */
+    public EventsClient $events;
+
+    /**
+     * @var GiftCardsClient $giftCards
+     */
+    public GiftCardsClient $giftCards;
+
+    /**
+     * @var InventoryClient $inventory
+     */
+    public InventoryClient $inventory;
+
+    /**
+     * @var InvoicesClient $invoices
+     */
+    public InvoicesClient $invoices;
+
+    /**
+     * @var LaborClient $labor
+     */
+    public LaborClient $labor;
+
+    /**
+     * @var LocationsClient $locations
+     */
+    public LocationsClient $locations;
+
+    /**
+     * @var LoyaltyClient $loyalty
+     */
+    public LoyaltyClient $loyalty;
+
+    /**
+     * @var MerchantsClient $merchants
+     */
+    public MerchantsClient $merchants;
+
+    /**
+     * @var CheckoutClient $checkout
+     */
+    public CheckoutClient $checkout;
+
+    /**
+     * @var OrdersClient $orders
+     */
+    public OrdersClient $orders;
+
+    /**
+     * @var PaymentsClient $payments
+     */
+    public PaymentsClient $payments;
+
+    /**
+     * @var PayoutsClient $payouts
+     */
+    public PayoutsClient $payouts;
+
+    /**
+     * @var RefundsClient $refunds
+     */
+    public RefundsClient $refunds;
+
+    /**
+     * @var SitesClient $sites
+     */
+    public SitesClient $sites;
+
+    /**
+     * @var SnippetsClient $snippets
+     */
+    public SnippetsClient $snippets;
+
+    /**
+     * @var SubscriptionsClient $subscriptions
+     */
+    public SubscriptionsClient $subscriptions;
+
+    /**
+     * @var TeamMembersClient $teamMembers
+     */
+    public TeamMembersClient $teamMembers;
+
+    /**
+     * @var TeamClient $team
+     */
+    public TeamClient $team;
+
+    /**
+     * @var TerminalClient $terminal
+     */
+    public TerminalClient $terminal;
+
+    /**
+     * @var TransferOrdersClient $transferOrders
+     */
+    public TransferOrdersClient $transferOrders;
+
+    /**
+     * @var VendorsClient $vendors
+     */
+    public VendorsClient $vendors;
+
+    /**
+     * @var ReportingClient $reporting
+     */
+    public ReportingClient $reporting;
+
+    /**
+     * @var CashDrawersClient $cashDrawers
+     */
+    public CashDrawersClient $cashDrawers;
+
+    /**
+     * @var WebhooksClient $webhooks
+     */
+    public WebhooksClient $webhooks;
+
+    /**
+     * @var array{
+     *   baseUrl?: string,
+     *   client?: ClientInterface,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     * } $options @phpstan-ignore-next-line Property is used in endpoint methods via HttpEndpointGenerator
+     */
+    private array $options;
+
+    /**
+     * @var RawClient $client
+     */
+    private RawClient $client;
+
+    /**
+     * @param ?string $token The token to use for authentication.
+     * @param ?string $version
+     * @param ?array{
+     *   baseUrl?: string,
+     *   client?: ClientInterface,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     * } $options
+     */
+    public function __construct(
+        ?string $token = null,
+        ?string $version = null,
+        ?array $options = null,
+    ) {
+        $token ??= $this->getFromEnvOrThrow('SQUARE_TOKEN', 'Please pass in token or set the environment variable SQUARE_TOKEN.');
+        $defaultHeaders = [
+            'Authorization' => "Bearer $token",
+            'Square-Version' => '2026-12-16',
+            'X-Fern-Language' => 'PHP',
+            'X-Fern-SDK-Name' => 'Square',
+            'X-Fern-SDK-Version' => '48.0.0.20261216',
+            'User-Agent' => 'square/square/48.0.0.20261216',
+        ];
+        if ($version != null) {
+            $defaultHeaders['Square-Version'] = $version;
         }
-    }
 
-    /**
-     * Get the base uri for a given server in the current environment
-     *
-     * @param  string $server Server name
-     *
-     * @return string         Base URI
-     */
-    public function getBaseUri(string $server = Server::DEFAULT_): string
-    {
-        return ApiHelper::appendUrlWithTemplateParameters(
-            static::ENVIRONMENT_MAP[$this->environment][$server],
-            [
-                'custom_url' => $this->customUrl,
-            ],
-            false
+        $this->options = $options ?? [];
+
+        $this->options['headers'] = array_merge(
+            $defaultHeaders,
+            $this->options['headers'] ?? [],
         );
+
+        $this->client = new RawClient(
+            options: $this->options,
+        );
+
+        $this->oAuth = new OAuthClient($this->client, $this->options);
+        $this->v1Transactions = new V1TransactionsClient($this->client, $this->options);
+        $this->applePay = new ApplePayClient($this->client, $this->options);
+        $this->bankAccounts = new BankAccountsClient($this->client, $this->options);
+        $this->bookings = new BookingsClient($this->client, $this->options);
+        $this->cards = new CardsClient($this->client, $this->options);
+        $this->catalog = new CatalogClient($this->client, $this->options);
+        $this->channels = new ChannelsClient($this->client, $this->options);
+        $this->customers = new CustomersClient($this->client, $this->options);
+        $this->devices = new DevicesClient($this->client, $this->options);
+        $this->disputes = new DisputesClient($this->client, $this->options);
+        $this->employees = new EmployeesClient($this->client, $this->options);
+        $this->events = new EventsClient($this->client, $this->options);
+        $this->giftCards = new GiftCardsClient($this->client, $this->options);
+        $this->inventory = new InventoryClient($this->client, $this->options);
+        $this->invoices = new InvoicesClient($this->client, $this->options);
+        $this->labor = new LaborClient($this->client, $this->options);
+        $this->locations = new LocationsClient($this->client, $this->options);
+        $this->loyalty = new LoyaltyClient($this->client, $this->options);
+        $this->merchants = new MerchantsClient($this->client, $this->options);
+        $this->checkout = new CheckoutClient($this->client, $this->options);
+        $this->orders = new OrdersClient($this->client, $this->options);
+        $this->payments = new PaymentsClient($this->client, $this->options);
+        $this->payouts = new PayoutsClient($this->client, $this->options);
+        $this->refunds = new RefundsClient($this->client, $this->options);
+        $this->sites = new SitesClient($this->client, $this->options);
+        $this->snippets = new SnippetsClient($this->client, $this->options);
+        $this->subscriptions = new SubscriptionsClient($this->client, $this->options);
+        $this->teamMembers = new TeamMembersClient($this->client, $this->options);
+        $this->team = new TeamClient($this->client, $this->options);
+        $this->terminal = new TerminalClient($this->client, $this->options);
+        $this->transferOrders = new TransferOrdersClient($this->client, $this->options);
+        $this->vendors = new VendorsClient($this->client, $this->options);
+        $this->reporting = new ReportingClient($this->client, $this->options);
+        $this->cashDrawers = new CashDrawersClient($this->client, $this->options);
+        $this->webhooks = new WebhooksClient($this->client, $this->options);
     }
 
     /**
-     * Returns Mobile Authorization Api
+     * @param string $env
+     * @param string $message
+     * @return string
      */
-    public function getMobileAuthorizationApi(): Apis\MobileAuthorizationApi
+    private function getFromEnvOrThrow(string $env, string $message): string
     {
-        if ($this->mobileAuthorization == null) {
-            $this->mobileAuthorization = new Apis\MobileAuthorizationApi(
-                $this,
-                $this->authManagers,
-                $this->httpCallback
-            );
-        }
-        return $this->mobileAuthorization;
+        $value = getenv($env);
+        return $value ? (string) $value : throw new Exception($message);
     }
-
-    /**
-     * Returns O Auth Api
-     */
-    public function getOAuthApi(): Apis\OAuthApi
-    {
-        if ($this->oAuth == null) {
-            $this->oAuth = new Apis\OAuthApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->oAuth;
-    }
-
-    /**
-     * Returns V1 Transactions Api
-     */
-    public function getV1TransactionsApi(): Apis\V1TransactionsApi
-    {
-        if ($this->v1Transactions == null) {
-            $this->v1Transactions = new Apis\V1TransactionsApi(
-                $this,
-                $this->authManagers,
-                $this->httpCallback
-            );
-        }
-        return $this->v1Transactions;
-    }
-
-    /**
-     * Returns Apple Pay Api
-     */
-    public function getApplePayApi(): Apis\ApplePayApi
-    {
-        if ($this->applePay == null) {
-            $this->applePay = new Apis\ApplePayApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->applePay;
-    }
-
-    /**
-     * Returns Bank Accounts Api
-     */
-    public function getBankAccountsApi(): Apis\BankAccountsApi
-    {
-        if ($this->bankAccounts == null) {
-            $this->bankAccounts = new Apis\BankAccountsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->bankAccounts;
-    }
-
-    /**
-     * Returns Bookings Api
-     */
-    public function getBookingsApi(): Apis\BookingsApi
-    {
-        if ($this->bookings == null) {
-            $this->bookings = new Apis\BookingsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->bookings;
-    }
-
-    /**
-     * Returns Cards Api
-     */
-    public function getCardsApi(): Apis\CardsApi
-    {
-        if ($this->cards == null) {
-            $this->cards = new Apis\CardsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->cards;
-    }
-
-    /**
-     * Returns Cash Drawers Api
-     */
-    public function getCashDrawersApi(): Apis\CashDrawersApi
-    {
-        if ($this->cashDrawers == null) {
-            $this->cashDrawers = new Apis\CashDrawersApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->cashDrawers;
-    }
-
-    /**
-     * Returns Catalog Api
-     */
-    public function getCatalogApi(): Apis\CatalogApi
-    {
-        if ($this->catalog == null) {
-            $this->catalog = new Apis\CatalogApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->catalog;
-    }
-
-    /**
-     * Returns Customers Api
-     */
-    public function getCustomersApi(): Apis\CustomersApi
-    {
-        if ($this->customers == null) {
-            $this->customers = new Apis\CustomersApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->customers;
-    }
-
-    /**
-     * Returns Customer Groups Api
-     */
-    public function getCustomerGroupsApi(): Apis\CustomerGroupsApi
-    {
-        if ($this->customerGroups == null) {
-            $this->customerGroups = new Apis\CustomerGroupsApi(
-                $this,
-                $this->authManagers,
-                $this->httpCallback
-            );
-        }
-        return $this->customerGroups;
-    }
-
-    /**
-     * Returns Customer Segments Api
-     */
-    public function getCustomerSegmentsApi(): Apis\CustomerSegmentsApi
-    {
-        if ($this->customerSegments == null) {
-            $this->customerSegments = new Apis\CustomerSegmentsApi(
-                $this,
-                $this->authManagers,
-                $this->httpCallback
-            );
-        }
-        return $this->customerSegments;
-    }
-
-    /**
-     * Returns Devices Api
-     */
-    public function getDevicesApi(): Apis\DevicesApi
-    {
-        if ($this->devices == null) {
-            $this->devices = new Apis\DevicesApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->devices;
-    }
-
-    /**
-     * Returns Disputes Api
-     */
-    public function getDisputesApi(): Apis\DisputesApi
-    {
-        if ($this->disputes == null) {
-            $this->disputes = new Apis\DisputesApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->disputes;
-    }
-
-    /**
-     * Returns Employees Api
-     */
-    public function getEmployeesApi(): Apis\EmployeesApi
-    {
-        if ($this->employees == null) {
-            $this->employees = new Apis\EmployeesApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->employees;
-    }
-
-    /**
-     * Returns Gift Cards Api
-     */
-    public function getGiftCardsApi(): Apis\GiftCardsApi
-    {
-        if ($this->giftCards == null) {
-            $this->giftCards = new Apis\GiftCardsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->giftCards;
-    }
-
-    /**
-     * Returns Gift Card Activities Api
-     */
-    public function getGiftCardActivitiesApi(): Apis\GiftCardActivitiesApi
-    {
-        if ($this->giftCardActivities == null) {
-            $this->giftCardActivities = new Apis\GiftCardActivitiesApi(
-                $this,
-                $this->authManagers,
-                $this->httpCallback
-            );
-        }
-        return $this->giftCardActivities;
-    }
-
-    /**
-     * Returns Inventory Api
-     */
-    public function getInventoryApi(): Apis\InventoryApi
-    {
-        if ($this->inventory == null) {
-            $this->inventory = new Apis\InventoryApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->inventory;
-    }
-
-    /**
-     * Returns Invoices Api
-     */
-    public function getInvoicesApi(): Apis\InvoicesApi
-    {
-        if ($this->invoices == null) {
-            $this->invoices = new Apis\InvoicesApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->invoices;
-    }
-
-    /**
-     * Returns Labor Api
-     */
-    public function getLaborApi(): Apis\LaborApi
-    {
-        if ($this->labor == null) {
-            $this->labor = new Apis\LaborApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->labor;
-    }
-
-    /**
-     * Returns Locations Api
-     */
-    public function getLocationsApi(): Apis\LocationsApi
-    {
-        if ($this->locations == null) {
-            $this->locations = new Apis\LocationsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->locations;
-    }
-
-    /**
-     * Returns Checkout Api
-     */
-    public function getCheckoutApi(): Apis\CheckoutApi
-    {
-        if ($this->checkout == null) {
-            $this->checkout = new Apis\CheckoutApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->checkout;
-    }
-
-    /**
-     * Returns Transactions Api
-     */
-    public function getTransactionsApi(): Apis\TransactionsApi
-    {
-        if ($this->transactions == null) {
-            $this->transactions = new Apis\TransactionsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->transactions;
-    }
-
-    /**
-     * Returns Loyalty Api
-     */
-    public function getLoyaltyApi(): Apis\LoyaltyApi
-    {
-        if ($this->loyalty == null) {
-            $this->loyalty = new Apis\LoyaltyApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->loyalty;
-    }
-
-    /**
-     * Returns Merchants Api
-     */
-    public function getMerchantsApi(): Apis\MerchantsApi
-    {
-        if ($this->merchants == null) {
-            $this->merchants = new Apis\MerchantsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->merchants;
-    }
-
-    /**
-     * Returns Orders Api
-     */
-    public function getOrdersApi(): Apis\OrdersApi
-    {
-        if ($this->orders == null) {
-            $this->orders = new Apis\OrdersApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->orders;
-    }
-
-    /**
-     * Returns Payments Api
-     */
-    public function getPaymentsApi(): Apis\PaymentsApi
-    {
-        if ($this->payments == null) {
-            $this->payments = new Apis\PaymentsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->payments;
-    }
-
-    /**
-     * Returns Refunds Api
-     */
-    public function getRefundsApi(): Apis\RefundsApi
-    {
-        if ($this->refunds == null) {
-            $this->refunds = new Apis\RefundsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->refunds;
-    }
-
-    /**
-     * Returns Sites Api
-     */
-    public function getSitesApi(): Apis\SitesApi
-    {
-        if ($this->sites == null) {
-            $this->sites = new Apis\SitesApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->sites;
-    }
-
-    /**
-     * Returns Snippets Api
-     */
-    public function getSnippetsApi(): Apis\SnippetsApi
-    {
-        if ($this->snippets == null) {
-            $this->snippets = new Apis\SnippetsApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->snippets;
-    }
-
-    /**
-     * Returns Subscriptions Api
-     */
-    public function getSubscriptionsApi(): Apis\SubscriptionsApi
-    {
-        if ($this->subscriptions == null) {
-            $this->subscriptions = new Apis\SubscriptionsApi(
-                $this,
-                $this->authManagers,
-                $this->httpCallback
-            );
-        }
-        return $this->subscriptions;
-    }
-
-    /**
-     * Returns Team Api
-     */
-    public function getTeamApi(): Apis\TeamApi
-    {
-        if ($this->team == null) {
-            $this->team = new Apis\TeamApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->team;
-    }
-
-    /**
-     * Returns Terminal Api
-     */
-    public function getTerminalApi(): Apis\TerminalApi
-    {
-        if ($this->terminal == null) {
-            $this->terminal = new Apis\TerminalApi($this, $this->authManagers, $this->httpCallback);
-        }
-        return $this->terminal;
-    }
-
-    /**
-     * A map of all baseurls used in different environments and servers
-     *
-     * @var array
-     */
-    private const ENVIRONMENT_MAP = [
-        Environment::PRODUCTION => [
-            Server::DEFAULT_ => 'https://connect.squareup.com',
-        ],
-        Environment::SANDBOX => [
-            Server::DEFAULT_ => 'https://connect.squareupsandbox.com',
-        ],
-        Environment::CUSTOM => [
-            Server::DEFAULT_ => '{custom_url}',
-        ],
-    ];
 }

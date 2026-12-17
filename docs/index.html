@@ -1,198 +1,591 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en-GB">
 <head>
-
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
-
-    <title>square payments module based on the square web payments sdk</title>
-
-    <!-- Bootstrap Core CSS -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Custom CSS -->
-    <link href="css/grayscale.css" rel="stylesheet">
-
-    <!-- Custom Fonts -->
-    <link href="font-awesome-4.2.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
-    <link href="http://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" rel="stylesheet"
-          type="text/css">
-    <link href="http://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
-
-    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
-    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-    <!--[if lt IE 9]>
-    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
-    <![endif]-->
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Square WebPay 2.0 for Zen Cart: documentation</title>
+<meta name="description" content="Installation, upgrade, settings and troubleshooting for the Square WebPay 2.0 payment module for Zen Cart 2.2.1 and newer 2.2.x.">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #ffffff; --text: #1d2530; --muted: #515c6b; --line: #d5dbe3; --panel: #f4f6f9;
+  --head: #14324f; --head-text: #ffffff; --link: #0b5cad; --focus: #b34700;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12171e; --text: #e4e9f0; --muted: #a7b2c0; --line: #343f4d; --panel: #1b232d;
+    --head: #0d2238; --head-text: #ffffff; --link: #85bdf5; --focus: #ffb27a;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
+a { color: var(--link); text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+main:focus { outline: none; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 1; padding: .5rem 1rem; background: var(--bg); color: var(--link); }
+header { background: var(--head); color: var(--head-text); padding: 2.25rem 0 2rem; }
+header p { max-width: 46rem; margin: .75rem 0 0; }
+header a { color: inherit; }
+header .jump { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+header .jump a { padding: .45rem .9rem; border: 1px solid currentColor; border-radius: .35rem; text-decoration: none; }
+header .jump a:hover { text-decoration: underline; }
+header :focus-visible { outline-color: #ffffff; }
+h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.2; }
+h2 { margin: 0 0 .9rem; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.9rem 0 .6rem; font-size: 1.15rem; line-height: 1.3; }
+p, ul, ol, pre { margin: 0 0 1rem; }
+li { margin: .35rem 0; }
+li > ul, li > ol { margin: .35rem 0 .5rem; }
+li > p, li > pre { margin: .6rem 0; }
+nav { padding: 1.5rem 0 0; }
+nav h2 { font-size: 1rem; margin-bottom: .4rem; }
+nav ol { list-style: none; margin: 0; padding: 0; columns: 2 14rem; }
+nav li { margin: 0; break-inside: avoid; }
+nav a { display: block; padding: .25rem 0; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+main { min-width: 0; padding: 1rem 0 2rem; }
+section { padding: 1.75rem 0 .75rem; border-top: 1px solid var(--line); }
+main p, main ul, main ol { max-width: 48rem; }
+code { font: .9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background: var(--panel); padding: .1em .3em; border-radius: .2rem; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; padding: .85rem 1rem; overflow-x: auto; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.scroll { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+caption { text-align: left; color: var(--muted); font-size: .92rem; padding: 0 0 .4rem; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .75rem .55rem 0; border-bottom: 1px solid var(--line); }
+thead th { border-bottom: 2px solid var(--muted); }
+tbody th { font-weight: 600; width: 30%; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 44rem) {
+  .scroll { overflow-x: visible; }
+  table { min-width: 0; }
+  table, caption:not(.vh), tbody, tr, tbody th, td { display: block; width: auto; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { border-bottom: 1px solid var(--line); padding: .7rem 0; }
+  tbody th, td { border: 0; padding: .1rem 0; }
+  td::before { content: attr(data-label) ": "; color: var(--muted); }
+}
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; padding: 1rem 0 2rem; }
+@media (min-width: 62rem) {
+  .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; }
+  nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 2.75rem 0 1rem; font-size: .95rem; }
+  nav ol { columns: auto; }
+  section:first-child { border-top: 0; }
+}
+@media print {
+  nav, .skip, .jump { display: none; }
+  header { background: none; color: #000; padding: 0; }
+  pre, .scroll { overflow: visible; }
+  pre code { white-space: pre-wrap; }
+}
+</style>
 </head>
-
-<body id="page-top" data-spy="scroll" data-target=".navbar-fixed-top">
-
-<!-- Navigation -->
-<nav class="navbar navbar-custom navbar-fixed-top" role="navigation">
-    <div class="container">
-        <div class="navbar-header">
-            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-main-collapse">
-                <i class="fa fa-bars"></i>
-            </button>
-        </div>
-
-        <!-- Collect the nav links, forms, and other content for toggling -->
-        <div class="collapse navbar-collapse navbar-right navbar-main-collapse">
-            <ul class="nav navbar-nav">
-                <!-- Hidden li included to remove active class from about link when scrolled up past about section -->
-                <li class="hidden">
-                    <a href="#page-top"></a>
-                </li>
-                <li>
-                    <a class="page-scroll" href="#install">Install</a>
-                </li>
-                <li>
-                    <a class="page-scroll" href="#notes">Notes</a>
-                </li>
-                <li>
-                    <a class="page-scroll" href="#contact">Contact</a>
-                </li>
-            </ul>
-        </div>
-        <!-- /.navbar-collapse -->
-    </div>
-    <!-- /.container -->
-</nav>
-<!-- Intro Header -->
-<header class="intro" style="padding-top: 40px">
-    <div class="intro-body">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-8 col-md-offset-2">
-                    <h2 class="brand-heading">square webPay payments module</h1>
-                    <h3 class="brand-title">developed for the ZC community with love</h3>
-                    <p class="intro-text"></p>
-                    <a href="#install" class="btn btn-circle page-scroll">
-                        <i class="fa fa-angle-double-down animated"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+<div class="wrap">
+<h1>Square WebPay 2.0 for Zen Cart</h1>
+<p>Take credit and debit card payments with Square in a Zen Cart store. The card form is hosted by Square (Web Payments SDK), so the customer stays on your checkout page and card numbers never reach your server.</p>
+<p>Version 2.0 is for <strong>Zen Cart 2.2.1 or a newer 2.2.x</strong> and <strong>PHP 8.2 to 8.5</strong>. It continues the 1.0.x module by <a href="https://mxworks.cc">@proseLA</a> and is maintained by Progressive Robot. MIT licence.</p>
+<p class="jump"><a href="#new-installation">New installation</a> <a href="#upgrading-from-10x">Upgrade from 1.0.x</a> <a href="#troubleshooting">Troubleshooting</a></p>
+</div>
 </header>
-
-<!-- About Section -->
-<section id="install" class="container content-section">
-    <div class="row">
-
-        <H2>How to Install</H2>
-
-        <li>There is one directory that mirrors your zen-cart install; it is an includes directory under the for_upload directory.
-        </li>
-        <li>Copy the includes directory into the includes directory of your store. This is a merge.</li>
-        <li>There is one new file that goes into the root of your store.  It is called squareWebPay_handler.php.</li>
-        <li>If you are using the OPC (One Page Checkout) module; there is an extra file here: includes/modules/pages/checkout_one/jscript_square_webPay.php.</li>
-        <li>If you are NOT using OPC, that file is NOT necessary.</li>
-        <li>If you need help with FTPing the files up to your server, or an FTP client, go to the zen-cart forum.</li>
-        <li>Go to Admin -> Modules -> Payment and you will see the new payment module.  It is called Square WebPay,</li>
-        <li>If you want to use Square WebPay module, please remove the Square module. (The old module is deprecated after all, and will cease to work some time in July 2022.)</li>
-        <li><a href="https://www.zen-cart.com/content.php?349-Square-Payments-for-Zen-Cart">If you need help with setting up your Square account; please review the setup instructions in this link.</a></li>
-        <li>I have found <a href="https://docs.zen-cart.com/user/payment/square/">these instructions on the docs page quite helpful.</a></li>
-        <li>Support is on the zen-cart forum.</li>
-    </div>
-
-
+<div class="wrap layout">
+<nav aria-labelledby="toc-title">
+<h2 id="toc-title">Contents</h2>
+<ol>
+<li><a href="#what-it-does">What it does</a></li>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#what-is-in-the-package">What is in the package</a></li>
+<li><a href="#new-installation">New installation</a></li>
+<li><a href="#upgrading-from-10x">Upgrading from 1.0.x</a></li>
+<li><a href="#setting-up-the-square-application">Setting up the Square application</a></li>
+<li><a href="#module-settings">Module settings</a></li>
+<li><a href="#token-refresh-cron">Token refresh (cron)</a></li>
+<li><a href="#protecting-the-module-folders">Protecting the module folders</a></li>
+<li><a href="#working-with-orders">Working with orders</a></li>
+<li><a href="#one-page-checkout">One Page Checkout</a></li>
+<li><a href="#strong-customer-authentication-uk-and-eu">Strong Customer Authentication (UK and EU)</a></li>
+<li><a href="#content-security-policy">Content Security Policy</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#log-files-and-alert-e-mails">Log files and alert e-mails</a></li>
+<li><a href="#uninstalling">Uninstalling</a></li>
+<li><a href="#known-limitations">Known limitations</a></li>
+<li><a href="#data-sent-to-square">Data sent to Square</a></li>
+<li><a href="#for-developers">For developers</a></li>
+<li><a href="#changelog">Changelog</a></li>
+<li><a href="#credits-and-licence">Credits and licence</a></li>
+</ol>
+</nav>
+<main id="content" tabindex="-1">
+<section aria-labelledby="what-it-does">
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li>Card payments on Zen Cart's standard 3-page checkout and on the One Page Checkout plugin.</li>
+<li>Either <em>purchase</em> (the card is charged straight away) or <em>authorize</em> (the amount is reserved, and you capture or void it later from the order page).</li>
+<li>Full and partial refunds, captures and voids from the admin order page, with the live payment status, refundable balance, card, receipt link and refund IDs.</li>
+<li>Strong Customer Authentication (3-D Secure) when Square or the card issuer asks for it. There is nothing to switch on.</li>
+<li>Connects to your Square account with OAuth, and renews the access token for you. A personal access token can be used instead.</li>
+<li>Charges in the currency of your Square location, converting the order total with your store's exchange rate when the currencies differ.</li>
+<li>Changes no Zen Cart core files.</li>
+</ul>
 </section>
-<!-- Download Section -->
-<section id="notes" class="container content-section ">
-    <div class="row">
-        <H2>Notes</H2>
-
-        <li>Payment modules are one of the primary systems for any shopping cart system.</li>
-        <li>Some shopping carts force you to use their payment module.  This allows the shopping cart vendor to take a portion of each sale.</li>
-        <li>I developed/updated this module for the community on my own time with no development funds whatsoever.</li>
-        <li>If you use this module, <a id="money2" href="https://www.dropbox.com/s/jfm0333ub1pyt3j/mxWorks_qpr_venmo.jpg?dl=0"><b>PLEASE consider a donation with this link! (Yes, mxWorks is me!)</b></a></li>
-        <li>Without contributions, it makes it increasingly difficult to justify additional development and support for this payment module.</li>
-        <br>
-        <li>There are NO core zen-cart files modified.</li>
-        <li>There is one zen-cart table that is part of this module.  The table is the same name and structure as the old square module that makes use of the deprecated square payment form.</li>
-        <li>There is no configuration for buyer verification.  If square deems you need to verify the buyer, my code accepts this response back from square and asks the buyer for verification.</li>
-        <li>There is no new added functionality other than buyer verification and the use of the new web payments SDK.</li>
-        <li>Logging is slightly different than the old module.  I do log all failed transactions into a single file on your logs directory.</li>
-        <li>I have tested and confirmed this module works with the OPC module.</li>
-        <li>Version 1.0.0 use SDK version: 17.2.0.20220216. According to square, this SDK requires php 7.4 - php 8.0.</li>
-        <li>I have successfully used it using php 7.3 and zen-cart v1.5.6.</li>
-        <li>You are welcome to use it as you see fit; I have tested it for use with zc156, zc157 and zc158.</li>
-
-        <br>
-        <H2>Notes on Version 1.0.4</H2>
-        <li>Does square validation of input form when square is the only payment method enabled.</li>
-        <li>Changes message and error log if form gets submitted without any credit card data.  In theory, that message should now never get hit due to the square javascript validation of the form info.</li>
-
-        <br>
-
-        <br>
-        <H2>Notes on Version 1.0.3</H2>
-        <li>Fixes a bug/save of token when refreshing.</li>
-
-        <br>
-        <H2>Notes on Version 1.0.2</H2>
-        <li>This is a minor version update.  If you are running without errors, there is no need to update.</li>
-        <li>There has been some house keeping cleanup.  Mostly to help me with additional debugging.</li>
-        <li>There has been some fixes that were documented in the forum.</li>
-        <li>Support for stores located in a sub-folder are now supported.</li>
-        <li>You must properly define your subfolder in your config file using the DIR_WS_HTTPS_CATALOG constant. </li>
-        <li>Additional languages are now supported via a locale setting.  This is browser dependent and out of my control as to whether it will work and what languages are supported.</li>
-        <li>Select a 2 character language code, and enter it in the admin.  <a href="https://www.science.co.il/language/Locale-codes.php">I found a good list (not necessarily complete or accurate) here.</a></li>
-
-    </div>
+<section aria-labelledby="requirements">
+<h2 id="requirements">Requirements</h2>
+<div class="scroll" role="region" aria-label="What you need" tabindex="0"><table role="table"><caption class="vh">What you need</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Needed</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Zen Cart</th><td role="cell" data-label="Needed">2.2.1 or a newer 2.2.x (tested on 2.2.2)</td></tr>
+<tr role="row"><th scope="row" role="rowheader">PHP</th><td role="cell" data-label="Needed">8.2, 8.3, 8.4 or 8.5</td></tr>
+<tr role="row"><th scope="row" role="rowheader">PHP extensions</th><td role="cell" data-label="Needed"><code>curl</code>, <code>json</code>, <code>mbstring</code>, <code>openssl</code></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Storefront</th><td role="cell" data-label="Needed">Served over HTTPS. Square's card form does not load on plain <code>http</code> pages</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Outbound HTTPS</th><td role="cell" data-label="Needed">From your server to <code>connect.squareup.com</code> (Live) or <code>connect.squareupsandbox.com</code> (Sandbox)</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Square</th><td role="cell" data-label="Needed">A Square account, and an application in the <a href="https://developer.squareup.com/apps">Square Developer Console</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Scheduled task</th><td role="cell" data-label="Needed">A daily cron job or web cron for the token refresh. Not needed with a personal access token</td></tr>
+</tbody></table></div>
+<p>The Square PHP SDK 48.0.0.20261216 (Square API version 2026-12-16) and Guzzle 7.19.1 are included, so you do not need Composer.</p>
+<p>It does not work on Zen Cart 2.2.0 or older: <code>squareWebPay_handler.php</code> needs a Zen Cart core file that was added in 2.2.1.</p>
 </section>
-<!-- Contact Section -->
-<section id="contact" class="container content-section text-center">
-    <div class="row">
-        <div class="col-lg-8 col-lg-offset-2">
-            <h2>Contact Me</h2>
-            <p>I am <a href="https://www.zen-cart.com/member.php?17577-carlwhat">carlwhat on the forum</a> or here</p>
-            <p>prose -at- mxworks.cc
-            </p>
-            <p><a id="money" href="https://www.dropbox.com/s/jfm0333ub1pyt3j/mxWorks_qpr_venmo.jpg?dl=0">Please conside a contribution. (Yes, mxWorks is me!)</a><br><br> NBL. (Nothing but love!)</p>
-<!--            <ul class="list-inline banner-social-buttons">
-                <li>
-                    <a href="https://twitter.com/pRoseLA" class="btn btn-default btn-lg"><i
-                            class="fa fa-twitter fa-fw"></i> <span class="network-name">Twitter</span></a>
-                </li>
-
-                <li>
-                    <a href="https://www.instagram.com/prose_la/" class="btn btn-default btn-lg"><i
-                            class="fa fa-instagram fa-fw"></i> <span class="network-name">Instagram</span></a>
-                </li>
-            </ul>-->
-        </div>
-    </div>
+<section aria-labelledby="what-is-in-the-package">
+<h2 id="what-is-in-the-package">What is in the package</h2>
+<pre tabindex="0"><code>README.md                  this document
+README.txt                 short plain-text version
+license.txt                MIT licence
+THIRD-PARTY-LICENSES.txt   the bundled libraries and their licences
+docs/index.html            this document as a web page
+for_upload/                the files for your store:
+  squareWebPay_handler.php                                            OAuth redirect URL and token refresh
+  includes/languages/english/modules/payment/lang.square_webPay.php   texts
+  includes/modules/pages/checkout_payment/jscript_square_webPay.php   card form, 3-page checkout
+  includes/modules/pages/checkout_one/jscript_square_webPay.php       card form, One Page Checkout
+  includes/modules/pages/checkout_one/header_php_square_webPay.php    for stores without One Page Checkout
+  includes/modules/payment/square_webPay.php                          the payment module
+  includes/modules/payment/square_webPay/                             Square PHP SDK and its libraries
+  includes/modules/payment/square_webPay_support/                     panel for the admin order page</code></pre>
 </section>
-
-<!-- Footer -->
+<section aria-labelledby="new-installation">
+<h2 id="new-installation">New installation</h2>
+<ol>
+<li>Back up your files and your database.</li>
+<li>Upload the <strong>contents</strong> of <code>for_upload/</code> to the folder your store is installed in, keeping the folder structure. <code>squareWebPay_handler.php</code> goes next to Zen Cart's <code>index.php</code>.</li>
+<li>Block web access to the two module folders. On Apache this is already done by the bundled <code>.htaccess</code> files. For OpenLiteSpeed and Nginx see <a href="#protecting-the-module-folders">Protecting the module folders</a>.</li>
+<li>In <strong>Admin &gt; Modules &gt; Payment</strong>, select <strong>Square WebPay</strong> and click <strong>Install</strong>.</li>
+<li>Enter the Application ID and Application Secret, set the redirect URL in Square, and authorise your account. The steps are in <a href="#setting-up-the-square-application">Setting up the Square application</a>.</li>
+<li>Edit the module again and choose the <strong>Location</strong>. Customers are charged in that location's currency. If that is not your store's default currency, the currency must also exist in <strong>Admin &gt; Localization &gt; Currencies</strong> with a correct exchange rate.</li>
+<li>Check the transaction type, the order statuses and the log mode (see <a href="#module-settings">Module settings</a>).</li>
+<li>Schedule the daily <a href="#token-refresh-cron">token refresh</a>.</li>
+<li>Place a test order, then refund it from the order page.</li>
+</ol>
+<p>Until the module has an Application ID and a token, it stays hidden on the storefront, even when <em>Enable</em> is set to <code>True</code>.</p>
+</section>
+<section aria-labelledby="upgrading-from-10x">
+<h2 id="upgrading-from-10x">Upgrading from 1.0.x</h2>
+<p>Your settings, your tokens and the link between existing orders and their Square payments are kept. <strong>Do not click Remove or Install.</strong></p>
+<p>Version 1.0.x was written for PHP 7.4 to 8.0. On PHP 8.2 and newer it fills the log with deprecation notices, and its order-page panel does not work on Zen Cart 2.2. If you are moving the store to Zen Cart 2.2.x at the same time, replace the module files as part of that upgrade.</p>
+<ol>
+<li>Back up your files and your database. Choose a quiet moment, or switch on <em>Down for Maintenance</em>: card payments do not work between steps 2 and 4.</li>
+<li><strong>Delete the old SDK folder on the server, completely:</strong> <code>includes/modules/payment/square_webPay/</code>. In 1.0.x it holds <code>apimatic/</code>, <code>composer/</code>, <code>square/</code> and <code>autoload.php</code>. Uploading over it would mix two SDK versions. Do not delete the file <code>square_webPay.php</code> next to it; it is overwritten in step 4.</li>
+<li><strong>Delete the old language file:</strong> <code>includes/languages/english/modules/payment/square_webPay.php</code>. The new one is called <code>lang.square_webPay.php</code>. If you have copies of the old file for your template or for other languages, move your wording into copies of the new file and delete the old ones.</li>
+<li>Upload the contents of <code>for_upload/</code> and overwrite the existing files.</li>
+<li>Block web access to the module folders (see <a href="#protecting-the-module-folders">Protecting the module folders</a>).</li>
+<li>Open <strong>Admin &gt; Modules &gt; Payment</strong> once. The module upgrades itself at that moment:
+<ul>
+<li>it adds the new settings: <em>Installed Version</em>, <em>Set Authorised (not captured) Order Status</em> and <em>Token Refresh Key</em>;</li>
+<li>it updates the titles and descriptions of the existing settings and masks the secret ones;</li>
+<li>it clears the sample values that 1.0.x filled in (<code>sq0idp-</code>, <code>sq0csp-</code> and a fake sandbox token);</li>
+<li>it checks the <code>square_payments</code> table, adds an index, and stops captures and voids from overwriting the payment date.</li>
+</ul></li>
+<li>Check that <em>Installed Version</em> shows <code>2.0</code>, then review the settings. If you use <code>authorize</code>, look at <em>Set Authorised (not captured) Order Status</em>.</li>
+<li>If your token refresh runs as a <strong>web</strong> cron, change its address: it now needs <code>?cron=YOUR_KEY</code> (see <a href="#token-refresh-cron">Token refresh</a>). A command-line cron job does not change.</li>
+<li>Recommended: click <strong>Re-authorise</strong> in the module description. Version 2.0 asks Square for fewer permissions. Your current token keeps working until you do.</li>
+<li>Place a test order, and open an older Square order in the admin to check that its payment is shown.</li>
+</ol>
+<p>Orders taken with 1.0.x can still be viewed, refunded, captured and voided.</p>
+</section>
+<section aria-labelledby="setting-up-the-square-application">
+<h2 id="setting-up-the-square-application">Setting up the Square application</h2>
+<p>You need an application in the Square Developer Console. For this module it is only a set of credentials; you do not have to publish it.</p>
+<h3 id="live-payments-with-oauth-recommended">Live payments with OAuth (recommended)</h3>
+<ol>
+<li>Log in to the <a href="https://developer.squareup.com/apps">Square Developer Console</a> with the Square account that will receive the money, and open or create an application.</li>
+<li>Switch the console to <strong>Production</strong>.</li>
+<li>On the <strong>Credentials</strong> page, copy the <strong>Application ID</strong> (it starts with <code>sq0idp-</code>) into the module's <em>Application ID</em> setting.</li>
+<li>On the <strong>OAuth</strong> page, copy the <strong>Application Secret</strong> (it starts with <code>sq0csp-</code>) into <em>Application Secret (OAuth)</em>. Click <strong>Update</strong> to save.</li>
+<li>On the same OAuth page, set the <strong>Redirect URL</strong> to the address of the handler file in your store:
+<pre tabindex="0"><code>https://www.example.com/squareWebPay_handler.php</code></pre>
+<p>Use your own domain, and add the folder if the store is in one, for example <code>https://www.example.com/shop/squareWebPay_handler.php</code>. Once the Application ID is saved, the module description (shown when the module is selected, not on the Edit page) shows the exact address to copy. It must match to the letter, including <code>https</code> and <code>www.</code>. Save the page in Square.</p></li>
+<li>In <strong>Admin &gt; Modules &gt; Payment &gt; Square WebPay</strong>, click <strong>click here to log in to Square and authorise your account</strong>.</li>
+<li>Log in to Square and allow access. A page in your store confirms that the token was saved. Go back to the admin, and reload it if it does not reload by itself.</li>
+</ol>
+<p>Each attempt is valid for 15 minutes and can be used once. If you see <em>This authorisation request is invalid or has expired</em>, start again from the admin.</p>
+<p>The module asks for these permissions: <code>MERCHANT_PROFILE_READ</code>, <code>PAYMENTS_READ</code>, <code>PAYMENTS_WRITE</code> and <code>ORDERS_READ</code>.</p>
+<h3 id="sandbox-testing-without-money">Sandbox (testing without money)</h3>
+<p>The sandbox settings are hidden from everyday use. To see them, open the module for editing and add <code>&amp;sandbox=1</code> to the end of the address in your browser.</p>
+<ol>
+<li>In the Developer Console, switch to <strong>Sandbox</strong> and copy the sandbox Application ID (it starts with <code>sandbox-sq0idb-</code>) into <em>Application ID</em>.</li>
+<li>Copy the sandbox access token into <em>Sandbox Merchant Token</em>.</li>
+<li>Set <em>Sandbox/Live Mode</em> to <code>Sandbox</code> and save.</li>
+<li>If <em>Square Token Expiry</em> shows a date, tick <strong>Clear it</strong> and save again. The sandbox token from the console does not expire.</li>
+<li>Choose a sandbox <em>Location</em>.</li>
+<li>Pay with one of <a href="https://developer.squareup.com/docs/devtools/sandbox/payments">Square's test cards</a>, for example Visa <code>4111 1111 1111 1111</code> with any future expiry date and CVV <code>111</code>.</li>
+</ol>
+<p>If you use a sandbox Application ID, the module always runs in sandbox mode, whatever <em>Sandbox/Live Mode</em> says. If the mode is <code>Sandbox</code> but the Application ID is a live one, the module switches itself off on the storefront.</p>
+<p>You can also test the OAuth steps in the sandbox. Enter the sandbox Application Secret and set the same redirect URL for the sandbox. Then open the Sandbox Dashboard of a Square test account in the same browser before you click the authorise link.</p>
+<p>Going live again: enter the live Application ID and Secret, set the mode to <code>Live</code>, click <strong>Re-authorise</strong> and choose the live <em>Location</em>. Live and sandbox share the token expiry, so always re-authorise after switching.</p>
+<h3 id="personal-access-token-instead-of-oauth">Personal access token instead of OAuth</h3>
+<p>A personal access token from the Developer Console does not expire, so no cron job is needed. It gives full access to your Square account, though, while an OAuth token is limited to the four permissions above.</p>
+<ol>
+<li>Enter the live <em>Application ID</em> as described above. The card form needs it. The Application Secret and the redirect URL are not needed.</li>
+<li>Open the module for editing and add <code>&amp;sandbox=1</code> to the end of the address in your browser.</li>
+<li>Paste the production access token from the <strong>Credentials</strong> page into <em>Live Merchant Token</em>.</li>
+<li>If <em>Square Token Expiry</em> shows a date, tick <strong>Clear it</strong> in the same save. It shows a date in any store that has used OAuth. If you leave it, the module hides itself when that date passes.</li>
+<li>Save, then choose the <em>Location</em>.</li>
+</ol>
+<p>Never clear the expiry while you use an OAuth token. It would no longer be renewed and would stop working after 30 days.</p>
+</section>
+<section aria-labelledby="module-settings">
+<h2 id="module-settings">Module settings</h2>
+<p>You find them in <strong>Admin &gt; Modules &gt; Payment &gt; Square WebPay &gt; Edit</strong>.</p>
+<div class="scroll" role="region" aria-label="Everyday settings" tabindex="0"><table role="table"><caption>Everyday settings</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">What it does</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Enable Square WebPay Module</th><td role="cell" data-label="Default"><code>True</code></td><td role="cell" data-label="What it does"><code>False</code> hides Square at checkout. Existing Square orders can still be refunded, captured or voided. The cron job does not renew the token while the module is disabled</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Installed Version</th><td role="cell" data-label="Default"><code>2.0</code></td><td role="cell" data-label="What it does">Read only. Shows which version the database settings belong to</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Application ID</th><td role="cell" data-label="Default">empty</td><td role="cell" data-label="What it does">From the Credentials page of your Square application. Live IDs start with <code>sq0idp-</code>, sandbox IDs with <code>sandbox-sq0idb-</code></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Application Secret (OAuth)</th><td role="cell" data-label="Default">empty</td><td role="cell" data-label="What it does">From the OAuth page of your Square application. Needed to authorise and to renew the token</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Transaction Type</th><td role="cell" data-label="Default"><code>purchase</code></td><td role="cell" data-label="What it does"><code>purchase</code> charges the card straight away. <code>authorize</code> only reserves the amount; capture it from the order page within 7 days or Square cancels it</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Location ID</th><td role="cell" data-label="Default">empty</td><td role="cell" data-label="What it does">The Square location that sales are booked to. Its currency is the currency customers are charged in. Empty means the first active location that can process cards. The list is filled once the module has a token</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Sort order of display</th><td role="cell" data-label="Default"><code>0</code></td><td role="cell" data-label="What it does">Position among the payment methods. The lowest number comes first</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Payment Zone</th><td role="cell" data-label="Default">none</td><td role="cell" data-label="What it does">If you choose a zone, Square is only offered for billing addresses in that zone</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Set Order Status</th><td role="cell" data-label="Default"><code>2</code> (normally <em>Processing</em>)</td><td role="cell" data-label="What it does">Status of paid orders, and of authorised orders once they are captured</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Set Authorised (not captured) Order Status</th><td role="cell" data-label="Default">the store's default status</td><td role="cell" data-label="What it does">Status of new orders when the transaction type is <code>authorize</code></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Set Refunded/Voided Order Status</th><td role="cell" data-label="Default"><code>1</code> (normally <em>Pending</em>)</td><td role="cell" data-label="What it does">Status after a full refund or a void. Partial refunds do not change the status</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Log Mode</th><td role="cell" data-label="Default"><code>Log on Failures</code></td><td role="cell" data-label="What it does">What is logged and e-mailed. See <a href="#log-files-and-alert-e-mails">Log files and alert e-mails</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Card Form Language/Locale</th><td role="cell" data-label="Default"><code>en</code> (<code>en-GB</code> for UK stores)</td><td role="cell" data-label="What it does">Language of Square's card form: a language code such as <code>fr</code>, or with a region such as <code>fr-CA</code>. If Square does not support it, the browser's language is used</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Token Refresh Key (web cron)</th><td role="cell" data-label="Default">random</td><td role="cell" data-label="What it does">Read only. The secret key for the web cron address. Not needed for a command-line cron job</td></tr>
+</tbody></table></div>
+<p>These settings are only shown in sandbox mode, or when you add <code>&amp;sandbox=1</code> to the address of the edit page:</p>
+<div class="scroll" role="region" aria-label="Settings for tokens and testing" tabindex="0"><table role="table"><caption>Settings for tokens and testing</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">What it does</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Live Merchant Token</th><td role="cell" data-label="Default">empty</td><td role="cell" data-label="What it does">The access token for live payments. OAuth fills it in. You can paste a personal access token instead</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Square Token Expiry</th><td role="cell" data-label="Default">empty</td><td role="cell" data-label="What it does">When the token expires. OAuth fills it in. Empty means the token does not expire and is not refreshed</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Square Refresh Token</th><td role="cell" data-label="Default">empty</td><td role="cell" data-label="What it does">Read only. OAuth fills it in</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Sandbox/Live Mode</th><td role="cell" data-label="Default"><code>Live</code></td><td role="cell" data-label="What it does"><code>Sandbox</code> uses Square's test system and needs a sandbox Application ID</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Sandbox Merchant Token</th><td role="cell" data-label="Default">empty</td><td role="cell" data-label="What it does">The access token for sandbox payments</td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="token-refresh-cron">
+<h2 id="token-refresh-cron">Token refresh (cron)</h2>
+<p>Square's OAuth access tokens expire after 30 days. The module renews the token when it has less than 23 days left, which is about once a week. <strong>Run the check once a day.</strong> It does nothing when no renewal is due.</p>
+<p>You do not need this with a personal access token.</p>
+<h3 id="command-line-recommended">Command line (recommended)</h3>
+<pre tabindex="0"><code>15 3 * * * /usr/bin/php /full/path/to/your/store/squareWebPay_handler.php</code></pre>
+<p>Use the same PHP version as your web server. Servers often have several; the path may look like <code>/opt/cpanel/ea-php84/root/usr/bin/php</code> on cPanel or <code>/usr/local/lsws/lsphp84/bin/php</code> on LiteSpeed. The module description in the admin shows the full path of the handler file in your store.</p>
+<p>Run the job as the user that owns the website files (for example with <code>crontab -u USER -e</code>), not as root. Otherwise the website may not be able to write to the log file of that day.</p>
+<p>Run the command once by hand, as the same user. The script prints one line with the result. If your crontab has a <code>MAILTO</code> address, cron sends you that line every day.</p>
+<p>If it prints nothing and the exit status is 255, the command-line PHP probably has <code>session.upload_progress.enabled</code> switched on. Zen Cart itself stops with an error then, and the token is not renewed. Switch the setting off in the <code>php.ini</code> of the command-line PHP, or add it to the command:</p>
+<pre tabindex="0"><code>15 3 * * * /usr/bin/php -d session.upload_progress.enabled=0 /full/path/to/your/store/squareWebPay_handler.php</code></pre>
+<h3 id="web-cron">Web cron</h3>
+<p>If you cannot run PHP from the command line, let a web-cron service request this address once a day:</p>
+<pre tabindex="0"><code>https://www.example.com/squareWebPay_handler.php?cron=YOUR_KEY</code></pre>
+<p><code>YOUR_KEY</code> is the <em>Token Refresh Key (web cron)</em> from the module settings. Keep it secret. From another server's crontab it looks like this:</p>
+<pre tabindex="0"><code>15 3 * * * curl -fsS "https://www.example.com/squareWebPay_handler.php?cron=YOUR_KEY"</code></pre>
+<h3 id="what-the-handler-answers">What the handler answers</h3>
+<div class="scroll" role="region" aria-label="Answers of the handler file" tabindex="0"><table role="table"><caption class="vh">Answers of the handler file</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Answer</th><th scope="col" role="columnheader">Exit status / HTTP</th><th scope="col" role="columnheader">Meaning</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader"><code>not expired</code></th><td role="cell" data-label="Exit status / HTTP">0 / 200</td><td role="cell" data-label="Meaning">The token is fine. Nothing to do</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>refreshed</code></th><td role="cell" data-label="Exit status / HTTP">0 / 200</td><td role="cell" data-label="Meaning">A new token was saved</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>not expiring</code></th><td role="cell" data-label="Exit status / HTTP">0 / 200</td><td role="cell" data-label="Meaning">No expiry date is stored (personal access token)</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Square WebPay is disabled</code></th><td role="cell" data-label="Exit status / HTTP">0 / 200</td><td role="cell" data-label="Meaning"><em>Enable</em> is <code>False</code>, so the refresh was skipped</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>not refreshed</code></th><td role="cell" data-label="Exit status / HTTP">1 / 500</td><td role="cell" data-label="Meaning">The renewal failed, but the current token still works. It is tried again on the next run</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>failure</code></th><td role="cell" data-label="Exit status / HTTP">1 / 500</td><td role="cell" data-label="Meaning">The token has expired and could not be renewed. Re-authorise in the admin</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>no token</code>, <code>not configured</code></th><td role="cell" data-label="Exit status / HTTP">1 / 500</td><td role="cell" data-label="Meaning">The module is not set up yet</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Square WebPay is not installed</code></th><td role="cell" data-label="Exit status / HTTP">1 / 404</td><td role="cell" data-label="Meaning">Install the module first</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Bad request</code>, <code>Forbidden</code></th><td role="cell" data-label="Exit status / HTTP">web only, 400 / 403</td><td role="cell" data-label="Meaning">The key is missing or wrong</td></tr>
+</tbody></table></div>
+<p>The admin also checks the token, at most once a day per login, when you open <em>Modules &gt; Payment</em> or a Square order. Treat that as a safety net, not as a replacement for the cron job.</p>
+<p>If a token expires and cannot be renewed, Square disappears from the checkout and the store owner gets an e-mail. Your settings are kept. Click <strong>Re-authorise</strong> in the module description to fix it.</p>
+</section>
+<section aria-labelledby="protecting-the-module-folders">
+<h2 id="protecting-the-module-folders">Protecting the module folders</h2>
+<p>These two folders contain PHP files that are only meant to be included by the module:</p>
+<ul>
+<li><code>includes/modules/payment/square_webPay/</code></li>
+<li><code>includes/modules/payment/square_webPay_support/</code></li>
+</ul>
+<p>Opening one of their files in a browser does nothing useful, but there is no reason to leave them reachable.</p>
+<p><strong>Apache and LiteSpeed Enterprise.</strong> The bundled <code>.htaccess</code> files refuse every request. Your host must allow <code>.htaccess</code> files (<code>AllowOverride</code>).</p>
+<p><strong>OpenLiteSpeed.</strong> It does not apply the access rules of <code>.htaccess</code> files. Add two contexts to the virtual host, in WebAdmin under <em>Virtual Hosts &gt; your host &gt; Context</em> (type <em>Static</em>, <em>Accessible: No</em>), or in <code>vhconf.conf</code>:</p>
+<pre tabindex="0"><code>context /includes/modules/payment/square_webPay/ {
+  location                $DOC_ROOT/includes/modules/payment/square_webPay/
+  allowBrowse             0
+}
+context /includes/modules/payment/square_webPay_support/ {
+  location                $DOC_ROOT/includes/modules/payment/square_webPay_support/
+  allowBrowse             0
+}</code></pre>
+<p>Then do a graceful restart.</p>
+<p><strong>Nginx.</strong> It does not read <code>.htaccess</code> files. Add these lines to the <code>server</code> block and reload Nginx. The <code>^~</code> makes them win over the usual <code>location ~ \.php$</code> block:</p>
+<pre tabindex="0"><code>location ^~ /includes/modules/payment/square_webPay/ { deny all; }
+location ^~ /includes/modules/payment/square_webPay_support/ { deny all; }</code></pre>
+<p>If your store is in a sub-folder, put that folder in front of each path.</p>
+<p><strong>Check it:</strong> <code>https://www.example.com/includes/modules/payment/square_webPay/autoload.php</code> must answer <em>403 Forbidden</em> or <em>404 Not Found</em>. Do not block <code>squareWebPay_handler.php</code>; Square and the web cron need it.</p>
+</section>
+<section aria-labelledby="working-with-orders">
+<h2 id="working-with-orders">Working with orders</h2>
+<p>Open an order in <strong>Admin &gt; Customers &gt; Orders</strong> to see the <em>Square Transaction Summary</em> with the live payment. Each action has a confirmation box that you must tick.</p>
+<ul>
+<li><strong>Refund:</strong> enter all or part of the refundable amount, in the currency that was charged. The note goes to Square and into the order history. A full refund also changes the order status. Submitting the same form twice does not refund twice. Square normally accepts refunds for up to one year.</li>
+<li><strong>Capture:</strong> collects an authorised payment, always for the full amount. Do this within 7 days.</li>
+<li><strong>Void:</strong> cancels an authorised payment that has not been captured.</li>
+</ul>
+<p>The customer can read the notes for refunds, captures and voids in the order history of their account, so do not write internal remarks there.</p>
+<p>If you refund or capture in the Square Dashboard instead, the panel shows the new state, but the order status and history in Zen Cart do not change.</p>
+</section>
+<section aria-labelledby="one-page-checkout">
+<h2 id="one-page-checkout">One Page Checkout</h2>
+<p>The module works with the One Page Checkout plugin (OPC) by lat9. There is nothing to configure. If you do not use OPC, the two files in <code>checkout_one/</code> change nothing in your store: the page address <code>checkout_one</code> still leads to <em>page not found</em>.</p>
+<p>OPC has a setting called <em>Payment Methods Handling Form Submittal</em>, which contains <code>square_webPay</code> by default. Version 1.0.x needed that entry; version 2.0 does not, and works whether it is there or not. The module verifies the card and then lets OPC submit the order like any other payment method.</p>
+<p>If a customisation of your checkout reloads the payment block with AJAX, the card form has to be attached again. The module does not do that by itself.</p>
+</section>
+<section aria-labelledby="strong-customer-authentication-uk-and-eu">
+<h2 id="strong-customer-authentication-uk-and-eu">Strong Customer Authentication (UK and EU)</h2>
+<p>Banks in the UK and the European Economic Area must check many online card payments with the customer (3-D Secure). The module sends Square the amount, the currency and the billing contact when the card is verified. Square then decides whether a check is needed and shows the bank's window on top of your checkout page. You do not have to switch anything on.</p>
+<ul>
+<li>A customer who cannot complete the check sees a message and can try again or choose another payment method.</li>
+<li>Let the checkout ask for a full billing address and a telephone number. The more Square knows about the customer, the fewer payments are declined.</li>
+<li>You can ask for 3-D Secure on more payments with rules in Square's Risk Manager.</li>
+</ul>
+<p>To see it working, use these cards in the <a href="#sandbox-testing-without-money">sandbox</a>, with any future expiry date:</p>
+<div class="scroll" role="region" aria-label="Square sandbox cards for 3-D Secure" tabindex="0"><table role="table"><caption class="vh">Square sandbox cards for 3-D Secure</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Test card</th><th scope="col" role="columnheader">CVV</th><th scope="col" role="columnheader">What happens</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Visa 4800 0000 0000 0004</th><td role="cell" data-label="CVV">111</td><td role="cell" data-label="What happens">Verified without a window</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Visa EU 4310 0000 0020 1019</th><td role="cell" data-label="CVV">111</td><td role="cell" data-label="What happens">A window asks for a code. Enter <code>123456</code></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Mastercard EU 5500 0000 0020 1016</th><td role="cell" data-label="CVV">111</td><td role="cell" data-label="What happens">A window asks for a code. Enter <code>123456</code></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Visa 4811 1100 0000 0008</th><td role="cell" data-label="CVV">111</td><td role="cell" data-label="What happens">The verification fails</td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="content-security-policy">
+<h2 id="content-security-policy">Content Security Policy</h2>
+<p>Skip this if your site does not send a <code>Content-Security-Policy</code> header. If it does, add Square's hosts to these directives:</p>
+<pre tabindex="0"><code>script-src   https://web.squarecdn.com
+frame-src    https://web.squarecdn.com
+connect-src  https://web.squarecdn.com https://pci-connect.squareup.com https://o160250.ingest.sentry.io
+style-src    https://web.squarecdn.com 'unsafe-inline'
+font-src     https://square-fonts-production-f.squarecdn.com https://d1g145x70srn7h.cloudfront.net</code></pre>
+<p>For the sandbox, use <code>https://sandbox.web.squarecdn.com</code> instead of <code>https://web.squarecdn.com</code>, and <code>https://pci-connect.squareupsandbox.com</code> instead of <code>https://pci-connect.squareup.com</code>. Square publishes the current list on its <a href="https://developer.squareup.com/docs/web-payments/content-security-policy">Content Security Policy page</a>.</p>
+<p>The module starts the card form with an inline script, as Zen Cart does for its own checkout pages. Your policy must allow inline scripts on the checkout pages.</p>
+</section>
+<section aria-labelledby="troubleshooting">
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>Look at the module's title in <strong>Admin &gt; Modules &gt; Payment</strong> first. It shows most setup problems.</p>
+<div class="scroll" role="region" aria-label="Problems and solutions" tabindex="0"><table role="table"><caption class="vh">Problems and solutions</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">What you see</th><th scope="col" role="columnheader">Likely cause and fix</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader"><em>(not configured; Application ID and Secret needed)</em></th><td role="cell" data-label="Likely cause and fix">Enter the Application ID and Secret</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>(Access Token needed)</em></th><td role="cell" data-label="Likely cause and fix">Click the authorise link in the module description</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>(Access Token expired)</em></th><td role="cell" data-label="Likely cause and fix">Click <strong>Re-authorise</strong>, then check the daily cron job</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>(Square SDK files missing or PHP too old)</em></th><td role="cell" data-label="Likely cause and fix">Upload the folder <code>includes/modules/payment/square_webPay/</code> again and check that PHP is 8.2 or newer</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>(Sandbox/Live mode does not match the Application ID)</em></th><td role="cell" data-label="Likely cause and fix">Use a sandbox Application ID in sandbox mode, or switch to <code>Live</code></td></tr>
+<tr role="row"><th scope="row" role="rowheader">Square is not offered at checkout</th><td role="cell" data-label="Likely cause and fix">One of the problems above; or the billing address is outside the <em>Payment Zone</em>; or the store has no exchange rate for the currency of the Square location; or the server cannot reach Square</td></tr>
+<tr role="row"><th scope="row" role="rowheader">The payment method is there, but the card form is empty</th><td role="cell" data-label="Likely cause and fix">The page is not on HTTPS, a Content Security Policy or a browser extension blocks <code>web.squarecdn.com</code>, or the Application ID and <em>Location</em> belong to different Square accounts. The browser console (F12) shows which</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>module not loaded due to missing language file</em> in the admin, or a PHP error about an undefined constant <code>MODULE_PAYMENT_SQ_WEBPAY_...</code></th><td role="cell" data-label="Likely cause and fix"><code>includes/languages/english/modules/payment/lang.square_webPay.php</code> is missing. Upload it again</td></tr>
+<tr role="row"><th scope="row" role="rowheader">PHP errors that mention <code>apimatic</code>, <code>SquareConnect</code> or a missing class <code>Square\SquareClient</code></th><td role="cell" data-label="Likely cause and fix">Old and new SDK files are mixed. Delete <code>includes/modules/payment/square_webPay/</code> completely and upload it again</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>This authorisation request is invalid or has expired</em></th><td role="cell" data-label="Likely cause and fix">The attempt is older than 15 minutes or was used before. Start again from the admin</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Square shows an error about the redirect URL</th><td role="cell" data-label="Likely cause and fix">The redirect URL in the Developer Console differs from the one in the module description</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>Square authorisation failed: the authorisation code could not be exchanged</em></th><td role="cell" data-label="Likely cause and fix">The Application Secret is wrong or belongs to the other environment (sandbox or live)</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Customer message ending in <em>(SQ-CONFIG)</em></th><td role="cell" data-label="Likely cause and fix">Square refused the request, or the module became unusable during checkout. The log file has the reason</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Customer message ending in <em>(SQ-TOKEN)</em></th><td role="cell" data-label="Likely cause and fix">The order was submitted twice, or the confirmation page was left open for more than an hour. The customer enters the card again</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><em>Live payment details are not available</em> on an order</th><td role="cell" data-label="Likely cause and fix">There is no valid token, or Square cannot be reached. Also shown for an order that was paid through another Square account</td></tr>
+<tr role="row"><th scope="row" role="rowheader">No <em>Location</em> list, only a text field</th><td role="cell" data-label="Likely cause and fix">The module has no valid token yet, or Square cannot be reached</td></tr>
+<tr role="row"><th scope="row" role="rowheader">The cron command prints nothing and its exit status is 255</th><td role="cell" data-label="Likely cause and fix"><code>session.upload_progress.enabled</code> is on in the command-line PHP. See <a href="#token-refresh-cron">Token refresh</a></td></tr>
+<tr role="row"><th scope="row" role="rowheader">The web cron answers 403</th><td role="cell" data-label="Likely cause and fix">The key is wrong. Copy it again from <em>Token Refresh Key (web cron)</em></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="log-files-and-alert-e-mails">
+<h2 id="log-files-and-alert-e-mails">Log files and alert e-mails</h2>
+<p>The module writes to <code>SquareWebPay_YYYY-MM-DD.log</code> in Zen Cart's <code>logs</code> folder. Tokens, secrets, e-mail addresses, telephone numbers and postal addresses are replaced with <code>***</code>. PHP errors are written to Zen Cart's own <code>myDEBUG-*.log</code> files in the same folder.</p>
+<p><em>Log Mode</em> decides what is written:</p>
+<div class="scroll" role="region" aria-label="Log modes" tabindex="0"><table role="table"><caption class="vh">Log modes</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Log Mode</th><th scope="col" role="columnheader">Log file</th><th scope="col" role="columnheader">E-mail to the store owner</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader"><code>Off</code></th><td role="cell" data-label="Log file">nothing</td><td role="cell" data-label="E-mail to the store owner">nothing</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Log on Failures</code></th><td role="cell" data-label="Log file">failures</td><td role="cell" data-label="E-mail to the store owner">nothing</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Log Always</code></th><td role="cell" data-label="Log file">everything</td><td role="cell" data-label="E-mail to the store owner">nothing</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Log on Failures and Email on Failures</code></th><td role="cell" data-label="Log file">failures</td><td role="cell" data-label="E-mail to the store owner">failures</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Log Always and Email on Failures</code></th><td role="cell" data-label="Log file">everything</td><td role="cell" data-label="E-mail to the store owner">failures</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Email on Failures</code></th><td role="cell" data-label="Log file">nothing</td><td role="cell" data-label="E-mail to the store owner">failures</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><code>Email Always</code></th><td role="cell" data-label="Log file">nothing</td><td role="cell" data-label="E-mail to the store owner">everything</td></tr>
+</tbody></table></div>
+<p>Two e-mails are sent in every mode, because you have to act on them:</p>
+<ul>
+<li><strong>The access token has expired</strong> and could not be renewed.</li>
+<li><strong>The outcome of a payment is unknown.</strong> Square did not answer, for example because the connection was lost. The module asks Square to cancel the payment, creates no order and lets the customer try again. The e-mail has the amount, the customer and the time, so that you can check it in the Square Dashboard.</li>
+</ul>
+</section>
+<section aria-labelledby="uninstalling">
+<h2 id="uninstalling">Uninstalling</h2>
+<p>To stop taking payments for a while, set <em>Enable</em> to <code>False</code>. That keeps everything, including the refund form on existing orders.</p>
+<p>To remove the module:</p>
+<ol>
+<li>Capture or void any authorised payments, and make the refunds you still owe. After the removal you can only do that in the Square Dashboard.</li>
+<li>In <strong>Admin &gt; Modules &gt; Payment</strong>, select Square WebPay and click <strong>Remove</strong>. This deletes its settings and tokens from the database.</li>
+<li>Delete these files and folders from the server:
+<pre tabindex="0"><code>squareWebPay_handler.php
+includes/languages/english/modules/payment/lang.square_webPay.php
+includes/modules/pages/checkout_payment/jscript_square_webPay.php
+includes/modules/pages/checkout_one/jscript_square_webPay.php
+includes/modules/pages/checkout_one/header_php_square_webPay.php
+includes/modules/payment/square_webPay.php
+includes/modules/payment/square_webPay/
+includes/modules/payment/square_webPay_support/</code></pre>
+<p>If you do not use One Page Checkout, also delete the folder <code>includes/modules/pages/checkout_one/</code>, which is empty now. If it stays, opening <code>index.php?main_page=checkout_one</code> ends in a PHP error.</p></li>
+<li>Remove the cron job and the web server rules.</li>
+<li>Disconnect the application in your Square account, or delete it in the Developer Console.</li>
+</ol>
+<p>The database table <code>square_payments</code> (with your table prefix) is kept on purpose, because it links orders to their Square payments. If you reinstall the module later, those orders can be refunded again. Drop the table yourself only if you are sure you do not need it.</p>
+</section>
+<section aria-labelledby="known-limitations">
+<h2 id="known-limitations">Known limitations</h2>
+<ul>
+<li>Cards only. Apple Pay, Google Pay, Cash App Pay, Afterpay/Clearpay, gift cards and bank transfers are not included.</li>
+<li>Cards are not saved for later orders.</li>
+<li>A capture is always for the full authorised amount.</li>
+<li>On the 3-page checkout, a coupon or gift certificate entered on the payment page changes the total after the card was verified. The customer is charged the correct new total. If the bank asks for another verification, the customer sees a message and pays again.</li>
+<li>If a coupon entered on the payment page covers the whole order, the card form still asks for a card. A gift certificate that covers the whole order is recognised.</li>
+<li>Live and sandbox share the settings for the token expiry and the refresh token. Re-authorise after switching.</li>
+<li>Only English texts are included. To translate them, copy <code>lang.square_webPay.php</code> to the folder of your language, for example <code>includes/languages/french/modules/payment/</code>.</li>
+</ul>
+</section>
+<section aria-labelledby="data-sent-to-square">
+<h2 id="data-sent-to-square">Data sent to Square</h2>
+<p>For your privacy notice: with each payment Square receives the amount and currency, the billing and delivery addresses, the customer's name, e-mail address and telephone number, the customer ID, and a note with the products ordered. Card details go from the customer's browser straight to Square.</p>
+<p>Your store keeps the Square payment ID, order ID, location and status. With the order it also stores the card brand, the last four digits and the expiry date, as reported by Square.</p>
+</section>
+<section aria-labelledby="for-developers">
+<h2 id="for-developers">For developers</h2>
+<ul>
+<li><strong>Checkout:</strong> <code>selection()</code> renders <code>#card-container</code>; <code>jscript_square_webPay.php</code> attaches Square's card form and calls <code>card.tokenize()</code> with the verification details on submit. <code>pre_confirmation_check()</code> keeps the token in the session. <code>before_process()</code> calls CreatePayment with a new idempotency key. <code>after_order_create()</code> writes the <code>square_payments</code> row and an admin-only history note.</li>
+<li><strong>Admin:</strong> <code>admin_notification()</code> loads the live payment. <code>_doRefund()</code>, <code>_doCapt()</code> and <code>_doVoid()</code> accept POST requests only.</li>
+<li><strong>Amounts</strong> are integers in minor units, with 0, 2 or 3 decimals depending on the currency.</li>
+<li><strong>Notifier:</strong> <code>NOTIFY_PAYMENT_SQ_WEBPAY_CONSTRUCTOR</code>. The 1.0.x name <code>SQUARE_WEBPAY_CONSTRUCTOR</code> still fires.</li>
+<li><strong>Version check:</strong> <code>MODULE_PAYMENT_SQ_WEBPAY_VERSION</code> holds the installed version. When it is not the same as <code>square_webPay::VERSION</code>, the module upgrades its settings once, on the next admin page that loads it.</li>
+</ul>
+<h3 id="rebuilding-the-bundled-sdk">Rebuilding the bundled SDK</h3>
+<p>This is only needed to move to another SDK version.</p>
+<ol>
+<li>In an empty folder, create this <code>composer.json</code>:
+<pre tabindex="0"><code>{
+  "require": { "php": "&gt;=8.2", "square/square": "48.0.0.20261216", "guzzlehttp/guzzle": "^7.9" },
+  "replace": { "apimatic/core": "*", "apimatic/core-interfaces": "*",
+               "apimatic/unirest-php": "*", "apimatic/jsonmapper": "*" },
+  "config": { "platform": { "php": "8.2.0" }, "platform-check": false, "allow-plugins": false,
+              "optimize-autoloader": true, "classmap-authoritative": true, "sort-packages": true }
+}</code></pre></li>
+<li>Run <code>composer update --no-scripts --no-plugins --no-dev --prefer-dist --optimize-autoloader</code>.</li>
+<li>Delete <code>vendor/square/square/src/Legacy</code> and the tests and docs of all packages. Keep every <code>LICENSE</code> file.</li>
+<li>In <code>vendor/square/square/src/Core/Pagination/PaginationHelper.php</code>, put the call to <code>setAccessible(true)</code> inside <code>if (PHP_VERSION_ID &lt; 80100) { ... }</code>. PHP 8.5 reports that method as deprecated.</li>
+<li>Run <code>composer dump-autoload --no-dev --optimize --classmap-authoritative</code>.</li>
+<li>Copy the contents of <code>vendor/</code> to <code>includes/modules/payment/square_webPay/</code>, and keep the <code>.htaccess</code> and <code>index.html</code> files that are there.</li>
+</ol>
+</section>
+<section aria-labelledby="changelog">
+<h2 id="changelog">Changelog</h2>
+<h3 id="20-2026-12-17">2.0 (2026-12-17)</h3>
+<p><strong>Compatibility</strong></p>
+<ul>
+<li>Runs on Zen Cart 2.2.1 and newer 2.2.x with PHP 8.2, 8.3, 8.4 and 8.5, without warnings or deprecation notices from the module.</li>
+<li>Square PHP SDK 17.2.0.20220216 replaced by 48.0.0.20261216 (Square API version 2026-12-16). All calls to Square are rewritten for the new SDK.</li>
+<li>The language file uses the Zen Cart 2.x format and is now called <code>lang.square_webPay.php</code>.</li>
+<li>The refund, capture and void panel is part of the module. Version 1.0.x used a file of Zen Cart's former Square module, which Zen Cart 2.2 no longer includes.</li>
+<li>The database settings of 1.0.x are upgraded automatically.</li>
+</ul>
+<p><strong>Checkout</strong></p>
+<ul>
+<li>Strong Customer Authentication uses Square's current method, <code>card.tokenize()</code> with verification details. The deprecated <code>verifyBuyer()</code> is no longer used.</li>
+<li>The checkout script is rewritten: no jQuery, messages next to the card form, and no output when the module cannot be used.</li>
+<li>Works with One Page Checkout without changing its settings, also when the customer switches between payment methods.</li>
+<li>In stores without One Page Checkout, the page address <code>checkout_one</code> no longer ends in a PHP error.</li>
+<li>A gift certificate only replaces the card payment when the amount redeemed covers the order.</li>
+<li>If the module becomes unusable during a checkout, the customer returns to the payment page. No unpaid order is created.</li>
+<li>If Square does not answer a payment request, the module asks Square to cancel the payment and alerts the store owner.</li>
+<li>Clear messages for common declines, such as a wrong security code or an expired card.</li>
+</ul>
+<p><strong>Amounts</strong></p>
+<ul>
+<li>Amounts are calculated in whole minor units, with the right number of decimals for each currency.</li>
+<li>The verified amount and the charged amount come from the same calculation.</li>
+</ul>
+<p><strong>Admin</strong></p>
+<ul>
+<li>The order page shows the live payment, the refundable balance, the receipt link and the refund IDs.</li>
+<li>New setting <em>Set Authorised (not captured) Order Status</em>.</li>
+<li>Partial refunds are checked against the refundable balance and do not change the order status.</li>
+<li>Submitting a refund form twice does not refund twice.</li>
+<li>The location list only shows active locations and keeps the saved value when Square cannot be reached.</li>
+</ul>
+<p><strong>Security</strong></p>
+<ul>
+<li>The OAuth connection is protected with a one-time <code>state</code> value and the admin's security token.</li>
+<li>The module asks Square only for the permissions it needs.</li>
+<li>Refreshing the token over the web needs a secret key. The handler no longer sends <code>Access-Control-Allow-Origin: *</code>.</li>
+<li>Refund, capture and void only accept the form on the order page.</li>
+<li>Secrets are masked in the admin, in log files and in e-mails.</li>
+<li>Deny rules for the module folders.</li>
+</ul>
+<p><strong>Token refresh</strong></p>
+<ul>
+<li>The token is renewed about once a week, well before it expires.</li>
+<li>An expired token no longer stops pages with a fatal error and no longer wipes the stored tokens.</li>
+</ul>
+<h3 id="104-october-2022">1.0.4 (October 2022)</h3>
+<ul>
+<li>Square's form validation also runs when Square is the only payment method.</li>
+<li>Changed the message and the log entry for a form submitted without card data.</li>
+</ul>
+<h3 id="103">1.0.3</h3>
+<ul>
+<li>Fixed the saving of the token when it is refreshed.</li>
+</ul>
+<h3 id="102">1.0.2</h3>
+<ul>
+<li>Support for stores in a sub-folder.</li>
+<li>New locale setting for the language of the card form.</li>
+<li>Clean-up and fixes reported in the Zen Cart forum.</li>
+</ul>
+<h3 id="101-april-2022">1.0.1 (April 2022)</h3>
+<ul>
+<li>File for the One Page Checkout plugin.</li>
+</ul>
+<h3 id="100-2022">1.0.0 (2022)</h3>
+<ul>
+<li>First release. Moved Zen Cart's Square module from the SqPaymentForm library to the Web Payments SDK.</li>
+</ul>
+</section>
+<section aria-labelledby="credits-and-licence">
+<h2 id="credits-and-licence">Credits and licence</h2>
+<ul>
+<li><strong>Original author:</strong> @proseLA, <a href="https://mxworks.cc">mxworks.cc</a>, known as <a href="https://www.zen-cart.com/member.php?17577-carlwhat">carlwhat</a> in the Zen Cart forum. Versions 1.0.0 to 1.0.4, copyright 2022 proseLA. The original author asks users of the module to <a href="https://www.dropbox.com/s/jfm0333ub1pyt3j/mxWorks_qpr_venmo.jpg?dl=0">consider a donation</a>.</li>
+<li><strong>Version 2.0:</strong> maintained by Progressive Robot.</li>
+<li>Based on the Square module that used to be part of Zen Cart. Some portions of the code may be copyrighted and licensed by <a href="https://www.zen-cart.com/">Zen Cart</a>.</li>
+<li><strong>Licence:</strong> MIT, see <a href="../license.txt"><code>license.txt</code></a>. The bundled libraries are also under the MIT licence, see <a href="../THIRD-PARTY-LICENSES.txt"><code>THIRD-PARTY-LICENSES.txt</code></a>.</li>
+<li><strong>Support:</strong> the Zen Cart forum.</li>
+</ul>
+<p>Square is a trademark of Block, Inc. This module is not made or endorsed by Square.</p>
+</section>
+</main>
+</div>
 <footer>
-    <div class="container text-center">
-        <p>&copy; proseLA 2022 </p>
-        <p>https://mxworks.cc</p>
-    </div>
+<div class="wrap">
+<p>Square WebPay 2.0, 17 December 2026. Copyright 2022 proseLA, 2026 Progressive Robot. <a href="../license.txt">MIT licence</a>.</p>
+</div>
 </footer>
-
-<!-- jQuery -->
-<script src="js/jquery.js"></script>
-
-<!-- Bootstrap Core JavaScript -->
-<script src="js/bootstrap.min.js"></script>
-
-<!-- Plugin JavaScript -->
-<script src="js/jquery.easing.min.js"></script>
-
-<!-- Custom Theme JavaScript -->
-<script src="js/grayscale.js"></script>
-
 </body>
-
 </html>

@@ -1,0 +1,122 @@
+Third-party software in Square WebPay 2.0
+=========================================
+
+These libraries are included in
+    for_upload/includes/modules/payment/square_webPay/
+Each one is used under the licence named here. The full licence text is in the LICENSE
+file of each library, at the path given below that folder.
+
+Name                                 Version            Licence
+----------------------------------   ----------------   -------
+guzzlehttp/guzzle                    7.19.1             MIT
+guzzlehttp/promises                  2.6.2              MIT
+guzzlehttp/psr7                      2.13.8             MIT
+php-http/discovery                   1.21.0             MIT
+php-http/multipart-stream-builder    1.4.2              MIT
+psr/http-client                      1.0.3              MIT
+psr/http-factory                     1.1.0              MIT
+psr/http-message                     2.0                MIT
+ralouphie/getallheaders              3.0.3              MIT
+square/square                        48.0.0.20261216    MIT
+symfony/deprecation-contracts        3.8.1              MIT
+symfony/polyfill-php80               1.43.0             MIT
+Composer class loader                2.x                MIT
+
+
+Details
+-------
+
+guzzlehttp/guzzle 7.19.1
+  Licence text: guzzlehttp/guzzle/LICENSE
+  Source:       https://github.com/guzzle/guzzle
+  Copyright (c) 2011 Michael Dowling
+  Copyright (c) 2012 Jeremy Lindblom
+  Copyright (c) 2014 Graham Campbell
+  Copyright (c) 2015 Márk Sági-Kazár
+  Copyright (c) 2015 Tobias Schultze
+  Copyright (c) 2016 Tobias Nyholm
+  Copyright (c) 2016 George Mponos
+
+guzzlehttp/promises 2.6.2
+  Licence text: guzzlehttp/promises/LICENSE
+  Source:       https://github.com/guzzle/promises
+  Copyright (c) 2015 Michael Dowling
+  Copyright (c) 2015 Graham Campbell
+  Copyright (c) 2017 Tobias Schultze
+  Copyright (c) 2020 Tobias Nyholm
+
+guzzlehttp/psr7 2.13.8
+  Licence text: guzzlehttp/psr7/LICENSE
+  Source:       https://github.com/guzzle/psr7
+  Copyright (c) 2015 Michael Dowling
+  Copyright (c) 2015 Márk Sági-Kazár
+  Copyright (c) 2015 Graham Campbell
+  Copyright (c) 2016 Tobias Schultze
+  Copyright (c) 2016 George Mponos
+  Copyright (c) 2018 Tobias Nyholm
+
+php-http/discovery 1.21.0
+  Licence text: php-http/discovery/LICENSE
+  Source:       https://github.com/php-http/discovery
+  Copyright (c) 2015-2016 PHP HTTP Team
+
+php-http/multipart-stream-builder 1.4.2
+  Licence text: php-http/multipart-stream-builder/LICENSE
+  Source:       https://github.com/php-http/multipart-stream-builder
+  Copyright (c) 2015 PHP HTTP Team
+
+psr/http-client 1.0.3
+  Licence text: psr/http-client/LICENSE
+  Source:       https://github.com/php-fig/http-client
+  Copyright (c) 2017 PHP Framework Interoperability Group
+
+psr/http-factory 1.1.0
+  Licence text: psr/http-factory/LICENSE
+  Source:       https://github.com/php-fig/http-factory
+  Copyright (c) 2018 PHP-FIG
+
+psr/http-message 2.0
+  Licence text: psr/http-message/LICENSE
+  Source:       https://github.com/php-fig/http-message
+  Copyright (c) 2014 PHP Framework Interoperability Group
+
+ralouphie/getallheaders 3.0.3
+  Licence text: ralouphie/getallheaders/LICENSE
+  Source:       https://github.com/ralouphie/getallheaders
+  Copyright (c) 2014 Ralph Khattar
+
+square/square 48.0.0.20261216
+  Licence text: square/square/LICENSE
+  Source:       https://github.com/square/square-php-sdk
+  Copyright (c) 2026 Square.
+
+symfony/deprecation-contracts 3.8.1
+  Licence text: symfony/deprecation-contracts/LICENSE
+  Source:       https://github.com/symfony/deprecation-contracts
+  Copyright (c) 2020-present Fabien Potencier
+
+symfony/polyfill-php80 1.43.0
+  Licence text: symfony/polyfill-php80/LICENSE
+  Source:       https://github.com/symfony/polyfill-php80
+  Copyright (c) 2020-present Fabien Potencier
+
+Composer class loader 2.x
+  Licence text: composer/LICENSE
+  Source:       https://github.com/composer/composer
+  Copyright (c) Nils Adermann, Jordi Boggiano
+
+
+Changes made to the libraries
+-----------------------------
+
+- square/square: the folder src/Legacy is left out. In
+  src/Core/Pagination/PaginationHelper.php, a call that PHP 8.5 reports as deprecated
+  is skipped on PHP 8.1 and newer.
+- All libraries: tests, documentation and development files are left out.
+
+
+Services loaded from Square
+---------------------------
+
+The card form (square.js, Web Payments SDK) is not part of this package. The customer's
+browser loads it from Square when the payment page opens. Square's own terms apply to it.
