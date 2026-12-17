@@ -3,7 +3,7 @@
  *  developed, copyrighted and brought to you by @proseLA (github)
  *  https://mxworks.cc
  *  copyright 2022 proseLA
- *  version 2.0 maintained by Progressive Robot
+ *  version 2.x maintained by Progressive Robot
  *
  *  some portions of code may be copyrighted and licensed by www.zen-cart.com
  *
@@ -14,12 +14,18 @@
  *  10/2022  project: square_webPay v1.0.4 file: square_webPay.php
  *  12/2026  v2.0: Zen Cart 2.2.1+ / PHP 8.2 - 8.5 port.
  *           - Square PHP SDK 48.0.0.20261216 (new-generation API, Square-Version 2026-12-16),
- *             vendored in includes/modules/payment/square_webPay/ and only loaded when needed.
+ *             vendored in the folder square_webPay/ next to this file and only loaded when needed.
  *           - SCA: verification details are passed to card.tokenize() (verifyBuyer() is deprecated).
  *           - OAuth state verification, secret redaction in logs, POST-only admin actions,
  *             integer minor-unit money handling, module-owned admin notification.
+ *  12/2026  v2.1.0: encapsulated plugin (zc_plugins/SquareWebPay).  The OAuth redirect URL is the store's
+ *           index.php and the web cron is the plugin's page 'square_webpay' (they were squareWebPay_handler.php).
  *           See README.md (CHANGELOG section) for the full list.
  */
+
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 
 if (!defined('TABLE_SQUARE_PAYMENTS')) {
     define('TABLE_SQUARE_PAYMENTS', DB_PREFIX . 'square_payments');
@@ -48,7 +54,11 @@ class square_webPay extends base
      * Version of this module, stored in MODULE_PAYMENT_SQ_WEBPAY_VERSION.  upgrade() runs whenever the stored
      * value is not exactly this string (no stored value = 1.0.x).
      */
-    public const VERSION = '2.0';
+    public const VERSION = '2.1.0';
+    /** Start of every OAuth state value: lets the plugin recognise Square's answer on index.php (see extra_configures/). */
+    public const OAUTH_STATE_PREFIX = 'sqwebpay-';
+    /** Folder name of the plugin in zc_plugins/. */
+    public const PLUGIN_KEY = 'SquareWebPay';
     /** Version of the vendored Square PHP SDK (informational; avoids loading the SDK just to display it). */
     public const SDK_VERSION = '48.0.0.20261216';
     /** Least-privilege OAuth permissions needed by this module. */
@@ -107,7 +117,8 @@ class square_webPay extends base
     /** @var array<string, object> Square API clients for this request, keyed 'token' / 'oauth' */
     protected array $clients = [];
 
-    public function __construct()
+    /** @param bool $setup_only used by the plugin installer: upgrade the stored settings, nothing else */
+    public function __construct(bool $setup_only = false)
     {
         global $order;
 
@@ -116,6 +127,9 @@ class square_webPay extends base
         $this->description = '<strong>Square WebPay ' . $this->moduleVersion . '</strong>';
         $this->logDir = defined('DIR_FS_LOGS') ? rtrim(DIR_FS_LOGS, '/') : '';
         $this->sort_order = defined('MODULE_PAYMENT_SQ_WEBPAY_SORT_ORDER') ? (int)MODULE_PAYMENT_SQ_WEBPAY_SORT_ORDER : null;
+        if (defined('SQ_WEBPAY_UNINSTALLING')) {
+            $this->sort_order = null; // the plugin was uninstalled in this request; its constants still exist
+        }
 
         // -----
         // Not installed: nothing else to do (no SDK load, no database access).
@@ -129,6 +143,11 @@ class square_webPay extends base
                     $this->description .= '<br><br>' . MODULE_PAYMENT_SQ_WEBPAY_TEXT_SDK_MISSING;
                 }
             }
+            return;
+        }
+
+        if ($setup_only) {
+            $this->upgrade();
             return;
         }
 
@@ -179,6 +198,7 @@ class square_webPay extends base
                 $this->token === '' => 'no access token is stored',
                 $this->envMismatch => 'Sandbox mode is set with a production Application ID',
                 !self::sdkAvailable() => 'the Square SDK is missing or PHP is too old',
+                self::hasLegacyCardForm() => 'the card form script of version 1.0.x is still in includes/modules/pages/checkout_payment/',
                 $this->isTokenExpired('now') => 'the access token has expired',
                 $this->isTokenExpired() => self::REASON_TOKEN_EXPIRING,
                 default => '',
@@ -306,8 +326,53 @@ class square_webPay extends base
         );
     }
 
-    /** Absolute URL of the root handler (OAuth redirect URL / cron / token status). */
-    public static function handlerUrl(): string
+    /**
+     * Files of the older, non-plugin releases that are still in the store's own folders although this is the
+     * plugin (the installer leaves changed files in place).  Paths below the store's root folder.
+     *
+     * @return list<string>
+     */
+    public static function oldFilesLeft(): array
+    {
+        return array_values(array_filter([
+            'squareWebPay_handler.php',
+            'includes/languages/english/modules/payment/lang.square_webPay.php',
+            'includes/languages/english/modules/payment/square_webPay.php',
+            'includes/modules/pages/checkout_one/header_php_square_webPay.php',
+            'includes/modules/pages/checkout_one/jscript_square_webPay.php',
+            'includes/modules/pages/checkout_payment/jscript_square_webPay.php',
+            'includes/modules/payment/square_webPay.php',
+        ], static fn(string $file): bool => is_file(self::cfg('DIR_FS_CATALOG') . $file)));
+    }
+
+    /**
+     * Is the card form script of 1.0.x still in the store?  Zen Cart would run it on the payment page, where it stops
+     * the page with a PHP error as soon as this module is enabled.  (The 2.0 script is harmless: only one is output.)
+     */
+    protected static function hasLegacyCardForm(): bool
+    {
+        $file = self::cfg('DIR_FS_CATALOG') . 'includes/modules/pages/checkout_payment/jscript_square_webPay.php';
+        return is_file($file) && !str_contains((string)@file_get_contents($file), 'SQ_WEBPAY_JS_EMITTED');
+    }
+
+    /** Full path of the command-line token refresh.  It has no version number in it, so cron jobs survive plugin upgrades. */
+    public static function refreshScript(): string
+    {
+        return self::cfg('DIR_FS_CATALOG') . 'zc_plugins/' . self::PLUGIN_KEY . '/refresh_token.php';
+    }
+
+    /** Address of the web cron (the plugin's own page), without the key. */
+    public static function webCronUrl(): string
+    {
+        return self::redirectUrl() . '?main_page=square_webpay&cron=';
+    }
+
+    /**
+     * The OAuth Redirect URL: the store's index.php, without a query string, because Square does not document whether a
+     * registered address may have one.  The plugin recognises Square's answer by its 'state' and shows the
+     * page 'square_webpay' (extra_configures/square_webpay_page.php).
+     */
+    public static function redirectUrl(): string
     {
         if (IS_ADMIN_FLAG === true) {
             $server = self::cfg('HTTPS_CATALOG_SERVER') !== '' ? self::cfg('HTTPS_CATALOG_SERVER') : self::cfg('HTTP_CATALOG_SERVER');
@@ -315,7 +380,7 @@ class square_webPay extends base
             $server = self::cfg('HTTPS_SERVER') !== '' ? self::cfg('HTTPS_SERVER') : self::cfg('HTTP_SERVER');
         }
         $dir = trim(self::cfg('DIR_WS_HTTPS_CATALOG', self::cfg('DIR_WS_CATALOG', '/')), '/');
-        return rtrim($server, '/') . '/' . ($dir === '' ? '' : $dir . '/') . 'squareWebPay_handler.php';
+        return rtrim($server, '/') . '/' . ($dir === '' ? '' : $dir . '/') . 'index.php';
     }
 
     /** HTML-escape for output. */
@@ -529,7 +594,7 @@ class square_webPay extends base
     }
 
     /**
-     * Configuration for the checkout JavaScript (jscript_square_webPay.php). The values are emitted with
+     * Configuration for the checkout JavaScript (square_webPay_support/square_webPay_card_form.php). The values are emitted with
      * json_encode(JSON_HEX_*), never concatenated into JavaScript source.
      */
     public function getJsConfig(): ?array
@@ -1176,7 +1241,7 @@ class square_webPay extends base
 
     /**
      * Refresh the OAuth access token when it is more than ~7 days old (Square: tokens last 30 days,
-     * renew every 7 days or less).  Called by the cron handler and, once a day per admin session, from admin.
+     * renew every 7 days or less).  Called by the token refresh and, once a day per admin session, from admin.
      *
      * @return string 'not configured' | 'no token' | 'not expiring' | 'not expired' | 'refreshed' | 'not refreshed' | 'failure'
      */
@@ -1342,7 +1407,7 @@ class square_webPay extends base
             zen_redirect(zen_href_link(FILENAME_MODULES, 'set=payment&module=' . $this->code, 'SSL'));
             exit();
         }
-        $state = bin2hex(random_bytes(32));
+        $state = self::OAUTH_STATE_PREFIX . bin2hex(random_bytes(32));
         $this->setConfigValue('MODULE_PAYMENT_SQ_WEBPAY_OAUTH_STATE', hash('sha256', $state) . '|' . (time() + 900));
         // not zen_redirect(): it would rewrite the external URL's query string
         header('Cache-Control: no-store');
@@ -1387,6 +1452,11 @@ class square_webPay extends base
             $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_SDK_MISSING);
             $this->description .= '<br><br>' . MODULE_PAYMENT_SQ_WEBPAY_TEXT_SDK_MISSING;
         }
+        $old_files = self::oldFilesLeft();
+        if ($old_files !== []) {
+            $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_OLD_FILES);
+            $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_OLD_FILES, implode('<br>', array_map(self::e(...), $old_files)));
+        }
         if (!$this->configured) {
             $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_NOT_CONFIGURED);
         }
@@ -1404,12 +1474,12 @@ class square_webPay extends base
         }
         // the admin's zen_href_link() already returns the URL HTML-encoded ('&amp;'): decode it, then escape it once
         $authorize_link = str_replace('&amp;', '&', zen_href_link(FILENAME_MODULES, 'set=payment&module=' . $this->code . '&sqwebpay_oauth=1&securityToken=' . urlencode((string)($_SESSION['securityToken'] ?? '')), 'SSL'));
-        $handler = self::handlerUrl();
+        $redirect_url = self::redirectUrl();
 
         if ($this->token === '') {
             $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_TOKEN_NEEDED);
-            $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_NEED_ACCESS_TOKEN, self::e($handler), self::e($authorize_link));
-            // the handler's success page sets a localStorage flag; when admin and storefront share an origin this tab reloads
+            $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_NEED_ACCESS_TOKEN, self::e($redirect_url), self::e($authorize_link));
+            // the success page of the plugin sets a localStorage flag; when admin and storefront share an origin this tab reloads
             $this->description .= '<script>(function(){if(!document.getElementById("sqwebpay-authorize")){return;}'
                 . 'window.addEventListener("storage",function(e){if(e.key==="sqwebpay-oauth"){window.location.reload();}});})();</script>';
             return;
@@ -1419,9 +1489,9 @@ class square_webPay extends base
             $this->title .= $alert(MODULE_PAYMENT_SQ_WEBPAY_ALERT_TOKEN_EXPIRED);
         }
         if ($expiry !== false) {
-            $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_TOKEN_STATUS, self::e(self::cfg('MODULE_PAYMENT_SQ_WEBPAY_TOKEN_EXPIRES_AT')), self::e(self::cfg('DIR_FS_CATALOG') . 'squareWebPay_handler.php'));
+            $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_TOKEN_STATUS, self::e(self::cfg('MODULE_PAYMENT_SQ_WEBPAY_TOKEN_EXPIRES_AT')), self::e(self::refreshScript()));
         }
-        $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_REAUTHORIZE, self::e($handler), self::e($authorize_link));
+        $this->description .= '<br><br>' . sprintf(MODULE_PAYMENT_SQ_WEBPAY_TEXT_REAUTHORIZE, self::e($redirect_url), self::e($authorize_link));
     }
 
     // =========================================================================
@@ -1876,7 +1946,7 @@ class square_webPay extends base
             'MODULE_PAYMENT_SQ_WEBPAY_REFUNDED_ORDER_STATUS_ID' => ['Set Refunded/Voided Order Status', '1', 'Set the status of fully refunded or voided orders to this value.', 0, 'zen_cfg_pull_down_order_statuses(', 'zen_get_order_status_name'],
             'MODULE_PAYMENT_SQ_WEBPAY_LOGGING' => ['Log Mode', 'Log on Failures', 'Log and/or e-mail transaction details? Logs are written to the store logs folder (SquareWebPay_YYYY-MM-DD.log); secrets and personal data are masked. A payment whose outcome is unknown (e.g. a timeout) is always e-mailed to the store owner.', 0, "zen_cfg_select_option(array('Off', 'Log Always', 'Log on Failures', 'Log Always and Email on Failures', 'Log on Failures and Email on Failures', 'Email Always', 'Email on Failures'), ", null],
             'MODULE_PAYMENT_SQ_WEBPAY_LOCALE' => ['Card Form Language/Locale', $uk ? 'en-GB' : 'en', 'Language of the Square card form: a 2-letter language code (en, fr, es, ja ...) optionally followed by a region (en-GB, fr-CA).', 0, null, null],
-            'MODULE_PAYMENT_SQ_WEBPAY_CRON_KEY' => ['Token Refresh Key (web cron)', bin2hex(random_bytes(16)), 'Only needed if you cannot run the handler from the command line: request squareWebPay_handler.php?cron=THIS_KEY once a day over https. Keep it secret.', 0, 'zen_cfg_read_only(', null],
+            'MODULE_PAYMENT_SQ_WEBPAY_CRON_KEY' => ['Token Refresh Key (web cron)', bin2hex(random_bytes(16)), 'Only needed if you cannot run the token refresh from the command line: request index.php?main_page=square_webpay&amp;cron=THIS_KEY once a day over https. Keep it secret.', 0, 'zen_cfg_read_only(', null],
             'MODULE_PAYMENT_SQ_WEBPAY_ACCESS_TOKEN' => ['Live Merchant Token', '', 'Access token for Live transactions (set automatically by the OAuth authorisation). If you paste a personal access token here instead, also clear the Square Token Expiry below.', 0, 'zen_cfg_sqwebpay_secret_input(', 'zen_cfg_password_display'],
             'MODULE_PAYMENT_SQ_WEBPAY_TOKEN_EXPIRES_AT' => ['Square Token Expiry', '', 'Set automatically by the OAuth authorisation and the token refresh. Empty = the stored token does not expire (personal access token) and is never refreshed.', 0, 'zen_cfg_sqwebpay_token_expiry(', null],
             'MODULE_PAYMENT_SQ_WEBPAY_REFRESH_TOKEN' => ['Square Refresh Token (read only)', '', 'Set automatically. DO NOT EDIT.', 0, 'zen_cfg_sqwebpay_masked_readonly(', 'zen_cfg_password_display'],
@@ -1905,7 +1975,7 @@ class square_webPay extends base
     /**
      * Admin, installed: bring a 1.0.x installation (no stored version) or any other version up to date, once.
      * An exact string match is used, not version_compare(): version_compare() ranks a longer pre-release
-     * string of the same version above '2.0', which would leave such an installation un-upgraded.
+     * string of the same version above the release, which would leave such an installation un-upgraded.
      */
     protected function upgrade(): void
     {
@@ -2017,7 +2087,7 @@ class square_webPay extends base
         return [
             'body' => '<p>Square WebPay ' . self::e($this->moduleVersion) . ' for Zen Cart 2.2.1 and newer 2.2.x (PHP 8.2 - 8.5).</p>'
                 . '<p>1. Create an application in the Square Developer Console and enter its Application ID and Application Secret.<br>'
-                . '2. Set the OAuth Redirect URL of the application to <code>' . self::e(self::handlerUrl()) . '</code>, then click the authorise link in the module description.<br>'
+                . '2. Set the OAuth Redirect URL of the application to <code>' . self::e(self::redirectUrl()) . '</code>, then click the authorise link in the module description.<br>'
                 . '3. Choose the Square location, then schedule the daily token refresh (see README.md).</p>',
         ];
     }

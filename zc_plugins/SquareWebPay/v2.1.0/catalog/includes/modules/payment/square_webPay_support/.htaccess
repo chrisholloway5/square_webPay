@@ -1,10 +1,10 @@
-# Square WebPay 2.0 for Zen Cart
+# Square WebPay for Zen Cart
 # Nothing in this folder (vendored Square PHP SDK / module support files) is meant to be
 # requested over the web: the files are only include()d by the payment module.
 #
 # Apache and LiteSpeed Enterprise: denies every request in this folder and all sub-folders.
 # OpenLiteSpeed (no access rules from .htaccess) and Nginx (no .htaccess at all) need the
-# server-level deny rule described in README.md ("Protecting the module folders").
+# server-level deny rule described in README.md ("Protecting the plugin folder").
 
 <FilesMatch ".*">
   <IfModule mod_authz_core.c>

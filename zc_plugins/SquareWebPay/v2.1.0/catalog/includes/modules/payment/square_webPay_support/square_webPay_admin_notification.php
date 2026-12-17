@@ -1,6 +1,6 @@
 <?php
 /**
- *  Square WebPay 2.0 - admin order page: payment summary and refund / capture / void forms.
+ *  Square WebPay - admin order page: payment summary and refund / capture / void forms.
  *
  *  Included by square_webPay::admin_notification() with these variables in scope:
  *    $this    square_webPay   the payment module
@@ -12,7 +12,7 @@
  *  All forms are POSTed with the admin securityToken (added by zen_draw_form); the module refuses
  *  refund/capture/void requests that are not POSTed.
  *
- *  version 2.0 maintained by Progressive Robot; based on the 1.0.x module by @proseLA (copyright 2022 proseLA).
+ *  version 2.x maintained by Progressive Robot; based on the 1.0.x module by @proseLA (copyright 2022 proseLA).
  *  Code is licensed under the MIT license.
  */
 if (!defined('IS_ADMIN_FLAG') || IS_ADMIN_FLAG !== true) {

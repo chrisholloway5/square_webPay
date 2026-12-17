@@ -3,14 +3,15 @@
  *  developed, copyrighted and brought to you by @proseLA (github)
  *  https://mxworks.cc
  *  copyright 2022 proseLA
- *  version 2.0 maintained by Progressive Robot
+ *  version 2.x maintained by Progressive Robot
  *
  *  some portions of code may be copyrighted and licensed by www.zen-cart.com
  *
  *  Code is licensed under the MIT license.
  *
- *  Square WebPay - Web Payments SDK card form for checkout_payment (also used by One Page Checkout,
- *  see ../checkout_one/jscript_square_webPay.php).
+ *  Square WebPay - Web Payments SDK card form for checkout_payment and One Page Checkout (checkout_one).
+ *  Included once per page by the plugin's observer (classes/observers/auto.square_webpay.php), with
+ *  $square_webPay, $payment_modules and $order in scope.
  *
  *  10/2022  project: square_webPay v1.0.4 file: jscript_square_webPay.php
  *  12/2026  v2.0: Web Payments SDK pattern with SCA in card.tokenize(verificationDetails)
@@ -19,6 +20,7 @@
  *           the module is disabled, not configured, or not offered on this page.
  *           One Page Checkout: after tokenising, OPC submits the form (the module removes itself from
  *           OPC's 'paymentsThatSubmit' list; if it can't, it submits the form itself as 1.0.x did).
+ *  12/2026  v2.1.0: moved from includes/modules/pages/checkout_payment/jscript_square_webPay.php
  */
 
 if (defined('SQ_WEBPAY_JS_EMITTED')) {

@@ -3,7 +3,7 @@
  *  developed, copyrighted and brought to you by @proseLA (github)
  *  https://mxworks.cc
  *  copyright 2022 proseLA
- *  version 2.0 maintained by Progressive Robot
+ *  version 2.x maintained by Progressive Robot
  *
  *  some portions of code may be copyrighted and licensed by www.zen-cart.com
  *
@@ -12,8 +12,8 @@
  *  Square WebPay - language definitions (Zen Cart 2.x array format).
  *
  *  12/2026  project: square_webPay v2.0 file: lang.square_webPay.php
- *           Zen Cart 2.2.1+ / PHP 8.2-8.5 port. Replaces the legacy define() file
- *           includes/languages/english/modules/payment/square_webPay.php (delete it on upgrade).
+ *           Zen Cart 2.2.1+ / PHP 8.2-8.5 port. Replaces the define() file of 1.0.x.
+ *  12/2026  v2.1.0: part of the plugin zc_plugins/SquareWebPay
  */
 
 $define = [
@@ -58,7 +58,7 @@ $define = [
     'MODULE_PAYMENT_SQ_WEBPAY_TEXT_CONVERTED_FROM' => '(Converted from: %s)',
     'MODULE_PAYMENT_SQ_WEBPAY_TEXT_HISTORY_PAYMENT' => 'Square card payment. Payment ID: %1$s; Status: %2$s; Amount: %3$s',
 
-    // ----- OAuth callback (squareWebPay_handler.php, catalog side)
+    // ----- OAuth callback (page square_webpay, catalog side)
     'MODULE_PAYMENT_SQ_WEBPAY_TEXT_OAUTH_SUCCESS' => 'Square authorisation complete. The access token has been saved. You can close this window and return to your store admin.',
     'MODULE_PAYMENT_SQ_WEBPAY_TEXT_OAUTH_FAILED' => 'Square authorisation failed: the authorisation code could not be exchanged for a token. Check the store logs and try again from the store admin.',
     'MODULE_PAYMENT_SQ_WEBPAY_TEXT_OAUTH_STATE_INVALID' => 'This authorisation request is invalid or has expired. Please start the authorisation again from Admin &gt; Modules &gt; Payment &gt; Square WebPay.',
@@ -75,7 +75,9 @@ if (IS_ADMIN_FLAG === true) {
         'MODULE_PAYMENT_SQ_WEBPAY_ALERT_SANDBOX' => ' (Sandbox mode)',
         'MODULE_PAYMENT_SQ_WEBPAY_ALERT_SDK_MISSING' => ' (Square SDK files missing or PHP too old)',
         'MODULE_PAYMENT_SQ_WEBPAY_ALERT_ENV_MISMATCH' => ' (Sandbox/Live mode does not match the Application ID)',
-        'MODULE_PAYMENT_SQ_WEBPAY_TEXT_SDK_MISSING' => '<span class="text-danger"><strong>The Square PHP SDK could not be loaded.</strong></span> Upload the folder includes/modules/payment/square_webPay/ from the Square WebPay 2.0 package (it must contain autoload.php) and make sure the server runs PHP 8.2 or newer. The module stays disabled on the storefront until this is fixed.',
+        'MODULE_PAYMENT_SQ_WEBPAY_ALERT_OLD_FILES' => ' (files of an older version found)',
+        'MODULE_PAYMENT_SQ_WEBPAY_TEXT_OLD_FILES' => '<span class="text-danger"><strong>Files of an older Square WebPay version are still in the store folders.</strong></span> They belong to the version that was installed without the Plugin Manager. Save any changes you made to them, then delete them:<br><code>%s</code><br>If the card form script of version 1.0.x is among them (checkout_payment/jscript_square_webPay.php), the module stays hidden at checkout until it is deleted.',
+        'MODULE_PAYMENT_SQ_WEBPAY_TEXT_SDK_MISSING' => '<span class="text-danger"><strong>The Square PHP SDK could not be loaded.</strong></span> Upload the plugin folder zc_plugins/SquareWebPay/ from the Square WebPay package again (catalog/includes/modules/payment/square_webPay/autoload.php is missing) and make sure the server runs PHP 8.2 or newer. The module stays disabled on the storefront until this is fixed.',
         'MODULE_PAYMENT_SQ_WEBPAY_TEXT_ENV_MISMATCH' => '<span class="text-danger"><strong>Sandbox/Live mismatch:</strong></span> the Sandbox/Live Mode setting is "Sandbox" but the Application ID is a production ID (production IDs start with sq0idp-, sandbox IDs start with sandbox-sq0idb-). The module is disabled on the storefront until the settings match.',
         'MODULE_PAYMENT_SQ_WEBPAY_TEXT_NEED_ACCESS_TOKEN' => '<span class="text-danger"><strong>ALERT: Access Token not set.</strong></span><br>1. In the Square Developer Dashboard, set the OAuth Redirect URL of your application to:<br><code>%1$s</code><br>2. Then <a href="%2$s" target="_blank" rel="noopener" id="sqwebpay-authorize" class="btn btn-xs btn-success">click here to log in to Square and authorise your account</a><br><small>After authorising, this page reloads automatically (or reload it yourself).</small>',
         'MODULE_PAYMENT_SQ_WEBPAY_TEXT_REAUTHORIZE' => 'OAuth Redirect URL: <code>%1$s</code><br><a href="%2$s" target="_blank" rel="noopener" class="btn btn-xs btn-default">Re-authorise / connect a different Square account</a>',
