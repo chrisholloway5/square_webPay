@@ -17,6 +17,8 @@ b302f44c10fcb4256e8d3d51e40e1f03 includes/modules/payment/square_webPay_support/
 16c838a3178eb0cea73110e0fb8c7906 squareWebPay_handler.php
 915cb3d6d29db043c38b7fb89b03d30b squareWebPay_handler.php
 9fd2eb815774bc0cd48801ab9a5468c6 includes/modules/payment/square_webPay/.htaccess
+fcebcc86cf30644b339c8f626080670b includes/modules/payment/square_webPay/apimatic/jsonmapper/.gitattributes
+d482367aa74ab20a07d191c83068739c includes/modules/payment/square_webPay/apimatic/jsonmapper/.gitignore
 795d7abbbd622d16f6767e94eae8583e includes/modules/payment/square_webPay/apimatic/jsonmapper/ChangeLog
 c1d69328ed80d889569946f202680ddf includes/modules/payment/square_webPay/apimatic/jsonmapper/README.rst
 b72897e08babff52c1d96d99b7efa810 includes/modules/payment/square_webPay/apimatic/jsonmapper/composer.json
@@ -29,6 +31,7 @@ f5ab6433e9f0e50dfce66460d36a3e5d includes/modules/payment/square_webPay/apimatic
 e2182476a3dd27bf258f1ff87124466a includes/modules/payment/square_webPay/apimatic/jsonmapper/src/JsonMapperException.php
 1701022302bcea94280d0b5438d959e8 includes/modules/payment/square_webPay/apimatic/unirest-php/.editorconfig
 86abc25ecb0046f2986526c82cf451df includes/modules/payment/square_webPay/apimatic/unirest-php/.github/workflows/php.yml
+fee2342fc65d00fc4f77f746782708ed includes/modules/payment/square_webPay/apimatic/unirest-php/.gitignore
 7a83288907b21923ef412c640c385858 includes/modules/payment/square_webPay/apimatic/unirest-php/LICENSE
 ca2e5893efb775809afe825574e44122 includes/modules/payment/square_webPay/apimatic/unirest-php/README.md
 802b33904a4adca35542ce8bd1e8eb92 includes/modules/payment/square_webPay/apimatic/unirest-php/composer.json
@@ -225,8 +228,10 @@ fdda07dfe2b69809d2a184024ce7958e includes/modules/payment/square_webPay/psr/http
 f7786f46efa7706a39adcd5b5e1ec2c3 includes/modules/payment/square_webPay/ralouphie/getallheaders/LICENSE
 83262caccfdbc4fe204642750540335c includes/modules/payment/square_webPay/ralouphie/getallheaders/composer.json
 fe517816cb82a5e67e62c8d0241fce3a includes/modules/payment/square_webPay/ralouphie/getallheaders/src/getallheaders.php
+fcebcc86cf30644b339c8f626080670b includes/modules/payment/square_webPay/square/square/.gitattributes
 09f34c3ea02f9526cddca909ebf91e77 includes/modules/payment/square_webPay/square/square/.github/labeler.yml
 0bf24892e64e9d551f0a7efd6bbfad90 includes/modules/payment/square_webPay/square/square/.github/workflows/php.yml
+51f2354b83d61515a76b752fd557540a includes/modules/payment/square_webPay/square/square/.gitignore
 0da2d32e3b6d90f39cb0770ca421ac70 includes/modules/payment/square_webPay/square/square/.phan/config.php
 9c4cfa27a4758f90bf7a8cc4af1060f1 includes/modules/payment/square_webPay/square/square/CHANGELOG.md
 cf90287c055749e5b238347ed4285bc7 includes/modules/payment/square_webPay/square/square/LICENSE

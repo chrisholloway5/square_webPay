@@ -22,6 +22,8 @@ use Zencart\PluginSupport\ScriptedInstaller as ScriptedInstallBase;
 class ScriptedInstaller extends ScriptedInstallBase
 {
     private const MODULE_FILE = 'square_webPay.php';
+    /** OAuth callback of the older releases, in the store's root folder. */
+    private const OLD_HANDLER = 'squareWebPay_handler.php';
     /** Folders of the older releases that held nothing but this module. */
     private const OLD_FOLDERS = ['includes/modules/payment/square_webPay', 'includes/modules/payment/square_webPay_support'];
     /** File names shown per message; the rest is counted. */
@@ -140,31 +142,17 @@ class ScriptedInstaller extends ScriptedInstallBase
             return;
         }
 
-        $removed = 0;
-        $modified = [];
-        $not_deleted = [];
+        // The payment module and its texts go last.  Zen Cart skips a payment module when one of them is missing, so
+        // from here until it marks the plugin as enabled (right after this method), a customer who confirms a Square
+        // payment would get an order without a payment.
+        $last = [];
+        foreach (['includes/languages/english/modules/payment/lang.', 'includes/languages/english/modules/payment/', 'includes/modules/payment/'] as $prefix) {
+            $last[$prefix . self::MODULE_FILE] = $released[$prefix . self::MODULE_FILE] ?? [];
+        }
+        $results = ['removed' => [], 'modified' => [], 'not_deleted' => []];
         foreach ($released as $file => $checksums) {
-            $path = $root . $file;
-            if (!is_file($path)) {
-                continue;
-            }
-            $real_dir = realpath(dirname($path));
-            if ($real_dir === false || !str_starts_with($real_dir . '/', $real_root . '/')) {
-                $not_deleted[] = $file; // the folder is a link to somewhere else
-                continue;
-            }
-            $content = @file_get_contents($path);
-            if ($content === false) {
-                $not_deleted[] = $file;
-            } elseif (!in_array(md5(str_replace("\r", '', $content)), $checksums, true)) {
-                $modified[] = $file;
-            } elseif (@unlink($path)) {
-                $removed++;
-                if (function_exists('opcache_invalidate')) {
-                    @opcache_invalidate($path, true);
-                }
-            } else {
-                $not_deleted[] = $file;
+            if (!isset($last[$file]) && is_file($root . $file)) {
+                $results[$this->removeOldFile($root, $real_root, $file, $checksums)][] = $file;
             }
         }
         clearstatcache();
@@ -173,20 +161,29 @@ class ScriptedInstaller extends ScriptedInstallBase
         foreach (self::OLD_FOLDERS as $folder) {
             if (is_dir($root . $folder) && !is_link($root . $folder)) {
                 $this->removeEmptyFolders($root . $folder);
-                $unknown = array_merge($unknown, array_diff($this->listFiles($root, $folder), $modified, $not_deleted));
+                $unknown = array_merge($unknown, array_diff($this->listFiles($root, $folder), $results['modified'], $results['not_deleted']));
             }
         }
         // 2.0 brought this folder; with One Page Checkout it holds other files and stays
         $checkout_one = $root . 'includes/modules/pages/checkout_one';
-        if ($removed > 0 && is_dir($checkout_one) && !is_link($checkout_one)) {
+        if ($results['removed'] !== [] && is_dir($checkout_one) && !is_link($checkout_one)) {
             @rmdir($checkout_one); // only succeeds when it is empty
         }
-
-        if ($removed > 0) {
-            $this->say(sprintf(SQ_WEBPAY_INSTALL_FILES_REMOVED, $removed), 'success');
+        foreach ($last as $file => $checksums) {
+            if (is_file($root . $file)) {
+                $results[$this->removeOldFile($root, $real_root, $file, $checksums)][] = $file;
+            }
         }
-        $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_MODIFIED, $modified);
-        $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_NOT_DELETED, $not_deleted);
+        clearstatcache();
+
+        if ($results['removed'] !== []) {
+            $this->say(sprintf(SQ_WEBPAY_INSTALL_FILES_REMOVED, count($results['removed'])), 'success');
+        }
+        if (is_file($root . self::OLD_HANDLER)) {
+            $this->say(SQ_WEBPAY_INSTALL_HANDLER_LEFT, 'error');
+        }
+        $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_MODIFIED, $results['modified']);
+        $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_NOT_DELETED, $results['not_deleted']);
         $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_UNKNOWN, $unknown);
 
         $translated = [];
@@ -197,6 +194,35 @@ class ScriptedInstaller extends ScriptedInstallBase
             }
         }
         $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_TRANSLATED, $translated);
+    }
+
+    /**
+     * Delete one file of an older release, if nobody changed it.
+     *
+     * @param list<string> $checksums
+     * @return string 'removed', 'modified' or 'not_deleted'
+     */
+    private function removeOldFile(string $root, string $real_root, string $file, array $checksums): string
+    {
+        $path = $root . $file;
+        $real_dir = realpath(dirname($path));
+        if ($real_dir === false || !str_starts_with($real_dir . '/', $real_root . '/')) {
+            return 'not_deleted'; // the folder is a link to somewhere else
+        }
+        $content = @file_get_contents($path);
+        if ($content === false) {
+            return 'not_deleted';
+        }
+        if (!in_array(md5(str_replace("\r", '', $content)), $checksums, true)) {
+            return 'modified';
+        }
+        if (!@unlink($path)) {
+            return 'not_deleted';
+        }
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($path, true);
+        }
+        return 'removed';
     }
 
     /** Remove empty folders below (and including) $dir; folders with files in them stay. */
