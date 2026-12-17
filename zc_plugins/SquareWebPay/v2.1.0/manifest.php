@@ -16,7 +16,7 @@ return [
     'pluginId' => 0, // ID in the zen-cart.com plugin library; 0 = no online version check
     'zcVersions' => ['v2.2.1', 'v2.2.2'],
     'changelog' => '', // see "Changelog" in README.md
-    'github_repo' => 'https://github.com/chrisholloway5/square_webPay',
+    'github_repo' => '',
     'pluginGroups' => [],
     'removesUnencapsulatedVersion' => true, // versions 1.0.x and 2.0 were copied into the store's own folders
 ];

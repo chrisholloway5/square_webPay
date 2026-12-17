@@ -188,6 +188,15 @@ class ScriptedInstaller extends ScriptedInstallBase
         $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_MODIFIED, $modified);
         $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_NOT_DELETED, $not_deleted);
         $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_UNKNOWN, $unknown);
+
+        $translated = [];
+        $pattern = $root . 'includes/languages/*/modules/payment/';
+        foreach (array_merge(glob($pattern . 'lang.' . self::MODULE_FILE) ?: [], glob($pattern . self::MODULE_FILE) ?: []) as $path) {
+            if (!str_starts_with($path, $root . 'includes/languages/english/')) {
+                $translated[] = substr($path, strlen($root));
+            }
+        }
+        $this->sayFiles(SQ_WEBPAY_INSTALL_FILES_TRANSLATED, $translated);
     }
 
     /** Remove empty folders below (and including) $dir; folders with files in them stay. */

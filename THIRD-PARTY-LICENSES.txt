@@ -1,8 +1,8 @@
-Third-party software in Square WebPay 2.0
+Third-party software in Square WebPay 2.1
 =========================================
 
 These libraries are included in
-    for_upload/includes/modules/payment/square_webPay/
+    zc_plugins/SquareWebPay/v2.1.0/catalog/includes/modules/payment/square_webPay/
 Each one is used under the licence named here. The full licence text is in the LICENSE
 file of each library, at the path given below that folder.
 

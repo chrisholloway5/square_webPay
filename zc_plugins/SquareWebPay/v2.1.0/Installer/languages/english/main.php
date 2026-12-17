@@ -15,6 +15,7 @@ $sqWebPayInstallerTexts = [
     'SQ_WEBPAY_INSTALL_FILES_MODIFIED' => 'Square WebPay: these files of the older version were changed by somebody, so they were left in place. Save your changes elsewhere, then delete the files:',
     'SQ_WEBPAY_INSTALL_FILES_NOT_DELETED' => 'Square WebPay: these files of the older version could not be deleted (file permissions). Delete them yourself, for example over FTP:',
     'SQ_WEBPAY_INSTALL_FILES_UNKNOWN' => 'Square WebPay: these files are in the old module folders but are not part of a release known to the installer, so they were left in place. Delete them if you do not need them:',
+    'SQ_WEBPAY_INSTALL_FILES_TRANSLATED' => 'Square WebPay: Zen Cart no longer uses these translations, because the English texts of the plugin take precedence over them. Move them into the folder of your template (for example includes/languages/french/modules/payment/YOUR_TEMPLATE/lang.square_webPay.php):',
     'SQ_WEBPAY_INSTALL_FILES_MORE' => '... and %d more',
     'SQ_WEBPAY_UNINSTALLED' => 'Square WebPay: the settings and the stored access tokens were deleted. The database table <code>%s</code> was kept, because it links your orders to their Square payments. Remove the token refresh cron job, and disconnect the application in your Square account if you no longer use it.',
 ];
